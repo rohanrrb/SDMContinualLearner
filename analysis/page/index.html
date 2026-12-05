@@ -120,7 +120,10 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 </dl>
 <img src="fig_tasks_short300.png" alt="Each task's test accuracy with 200 CL epochs per task. Same shape as the full run; in task 5, task 1 (airplane, automobile) falls from 0.88 to 0.52.">
 <p>Same general forgetting structure, so fewer epochs should be okay for experimentation.</p>
-<p><b>With 50-epoch pre-training:</b> <span class="status">running</span></p>
+<p>With 50-epoch pre-training as well (the 2a baseline used below):</p>
+<dl class="nums">
+<dt>50-epoch pre-training, 200 epochs/task final acc (5 splits)</dt><dd>0.687 ± 0.021</dd>
+</dl>
 
 <h3>2b · incomplete training: no vehicles in pre-training</h3>
 <p>As 2a, but we leave out the vehicle classes in pre-training (airplane, automobile, ship and truck): 73 ImageNet32 classes, 7.4% of images.</p>
@@ -129,14 +132,36 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 <details><summary>the 73 removed vehicle classes</summary>
 <p class="list" id="veh"></p>
 </details>
-<p><b>Result:</b> <span class="status">running</span></p>
+<dl class="nums">
+<dt>final acc (5 splits)</dt><dd>0.667 ± 0.031</dd>
+</dl>
 
 <h3>2c · control: random classes removed from pre-training</h3>
 <p>As 2b, but removing 73 random ImageNet32 classes unrelated to CIFAR-10 instead, to separate "missing vehicles" from "less data". Every CIFAR-10 class keeps its nearest pre-training class.</p>
 <details><summary>the 73 removed control classes</summary>
 <p class="list" id="ctl"></p>
 </details>
-<p><b>Result:</b> <span class="status">running</span></p>
+<dl class="nums">
+<dt>final acc (5 splits)</dt><dd>0.690 ± 0.018</dd>
+</dl>
+
+<h3>results: 2a vs 2b vs 2c</h3>
+<p>Accuracy on each task during CL, ordinal split (vehicle tasks shaded):</p>
+<img src="fig_tasks_e2.png" alt="Three panels (full pre-training, no vehicles, control), each showing per-task test accuracy through 1000 CL epochs. All three look alike. During task 5 (ship, truck), task 1 (airplane, automobile) drops by 0.39 without vehicle pre-training, versus 0.34 in both full and control.">
+<dl class="nums">
+<dt>task 1 (airplane, automobile) drop during task 5 (ship, truck), full / no vehicles / control</dt><dd>0.34 / 0.39 / 0.34</dd>
+<dt>tasks 2–4 change during task 5, all arms</dt><dd>−0.01 to +0.05</dd>
+</dl>
+<p>Across all 5 splits (drop = a class's accuracy before the task minus after it, averaged over earlier classes):</p>
+<img src="fig_heldout_splits.png" alt="Five panels comparing full, no-vehicles and control over 5 splits. Without vehicle pre-training: vehicle tasks reach 0.64 after 10 epochs vs 0.72 and 0.73; old vehicle classes drop 0.21 during a vehicle task vs 0.17 and 0.16; old non-vehicle classes drop 0.10 in all arms; final vehicle-class acc 0.71 vs 0.77 and 0.77; final other-class acc 0.63 to 0.64 in all arms.">
+<dl class="nums">
+<dt>splits where no vehicles is worse than control: final vehicle-class acc</dt><dd>5/5 (mean −0.056)</dd>
+<dt>splits where no vehicles is worse than control: drop of old vehicle classes</dt><dd>5/5 (mean +0.045)</dd>
+<dt>splits where no vehicles is worse than control: vehicle-task acc after 10 epochs</dt><dd>5/5 (mean −0.089)</dd>
+<dt>drop of old non-vehicle classes during a vehicle task, no vehicles − control</dt><dd>−0.001 (2/5 splits worse)</dd>
+<dt>vehicle classes' acc at the end of their own task, all arms</dt><dd>0.96</dd>
+</dl>
+<p>Without vehicle pre-training, SDMLP still learns vehicles fully, but more slowly, and new vehicle tasks overwrite earlier vehicle classes more. Non-vehicle classes are not affected. The extra forgetting stays among the classes pre-training did not cover.</p>
 </section>
 </div>
 <div class="editbar" id="editbar" hidden><span class="st" id="edst"></span><button type="button" id="edcancel" hidden>Cancel</button><button type="button" id="edbtn">Edit</button></div>

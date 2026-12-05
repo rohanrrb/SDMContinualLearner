@@ -117,10 +117,21 @@ scripts/pretrain_then_cl.sh ep50_randctrl 50 --data_subdir ImageNet32_randctrl  
 - E2-check: final accuracy 0.682 ± 0.024 (5 splits) vs 0.621 at 2,000 epochs/task. Neuron
   recruitment, never-used neurons and which tasks get forgotten all match E1; the short schedule
   forgets less. Accepted for iteration.
-- E2a, E2b, E2c: running as of 2026-12-05.
-- The test for E2b: in the ordinal split vehicles are task 1 (airplane, automobile) and task 5
-  (ship, truck). In E1, task 5 mostly overwrites task 1 (0.83 → 0.37) while other tasks rise. The
-  question is whether that drop, and the drop of other tasks, is larger in E2b than in E2a and E2c.
+- E2a / E2b / E2c final accuracy (5 splits): 0.687 ± 0.021 / 0.667 ± 0.031 / 0.690 ± 0.018.
+- Analysis: `python3 heldout/analyze_heldout.py --out analysis/heldout_summary.json` (per-class
+  accuracy after every task; "drop" = a class's accuracy before a task minus after it) and
+  `analysis/plots/plot_heldout.py` (paired per-split figure). Paired over the 5 splits, E2b vs E2c:
+  - vehicle-task accuracy after 10 epochs −0.089 (worse in 5/5 splits);
+  - drop of earlier vehicle classes during a vehicle task +0.045 (worse in 5/5);
+  - final accuracy of vehicle classes −0.056 (worse in 5/5);
+  - drop of earlier non-vehicle classes during a vehicle task −0.001 (no effect, 2/5);
+  - vehicle classes reach 0.96 by the end of their own task in all arms.
+  E2a and E2c agree on every metric, so removing 7.4% of pre-training data is not itself the cause.
+- Reading: without vehicle pre-training SDMLP still learns vehicles fully, but more slowly, and
+  new vehicle tasks overwrite earlier vehicle classes more. Non-vehicle classes are unaffected, so
+  the hypothesis as stated ("costs the other classes more") is not supported; the extra
+  forgetting is confined to the classes pre-training did not cover. Short schedule, one seed;
+  a full-length rerun would confirm.
 
 ---
 
@@ -137,9 +148,11 @@ scripts/pretrain_then_cl.sh ep50_randctrl 50 --data_subdir ImageNet32_randctrl  
 | `sdm_logging/summarize.py` | Checks a run directory against the spec and prints per-task metrics |
 | `sdm_logging/usage.py`, `readout_test.py`, `analyze.py` | E1b analysis |
 | `heldout/make_heldout.py`, `heldout/classes.json`, `heldout/map_clsloc.txt` | E2 removal sets and filtered data |
+| `heldout/analyze_heldout.py`, `analysis/heldout_summary.json` | E2 per-class interference analysis and its output |
 | `scripts/short_cl.sh`, `scripts/pretrain_then_cl.sh` | E2 drivers (5 splits in parallel) |
 | `analysis/` | E1b outputs (`summary.json`, `readout.json`, `fig1-5`), plotting scripts in `analysis/plots/`, and the results page in `analysis/page/` |
 | `pretrained/SDM_1K_k10_ImageNet32_s0.ckpt`, `pretrained/*.log` | E1 pre-trained checkpoint (Lightning format, includes GABA counters) and pre-training logs |
+| `pretrained/SDM_1K_k10_ImageNet32_s0_ep50{,_noveh,_randctrl}.ckpt` | E2a/b/c 50-epoch checkpoints |
 
 Not committed (large or regenerable): `data/` (see upstream README for CIFAR-10 setup and the
 ImageNet32 embeddings download), `runs/` (≈200 MB of metrics per run), `.venv/`.

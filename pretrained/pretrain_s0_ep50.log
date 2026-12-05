@@ -1,0 +1,135 @@
+/Users/rrb/dev/cl_proj/SDMContinualLearner/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Global seed set to 0
+/Users/rrb/dev/cl_proj/SDMContinualLearner/.venv/lib/python3.9/site-packages/pytorch_lightning/trainer/connectors/callback_connector.py:147: LightningDeprecationWarning: Setting `Trainer(checkpoint_callback=False)` is deprecated in v1.5 and will be removed in v1.7. Please consider using `Trainer(enable_checkpointing=False)`.
+  rank_zero_deprecation(
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+
+  | Name       | Type    | Params
+---------------------------------------
+0 | sdm_module | SDMBase | 1.3 M 
+---------------------------------------
+1.3 M     Trainable params
+0         Non-trainable params
+1.3 M     Total params
+5.024     Total estimated model params size (MB)
+/Users/rrb/dev/cl_proj/SDMContinualLearner/.venv/lib/python3.9/site-packages/pytorch_lightning/trainer/data_loading.py:110: UserWarning: The dataloader, train_dataloader, does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` (try 15 which is the number of cpus on this machine) in the `DataLoader` init to improve performance.
+  rank_zero_warn(
+/Users/rrb/dev/cl_proj/SDMContinualLearner/.venv/lib/python3.9/site-packages/pytorch_lightning/trainer/data_loading.py:441: UserWarning: Your `val_dataloader` has `shuffle=True`,it is strongly recommended that you turn this off for val/test/predict dataloaders.
+  rank_zero_warn(
+/Users/rrb/dev/cl_proj/SDMContinualLearner/.venv/lib/python3.9/site-packages/pytorch_lightning/trainer/data_loading.py:110: UserWarning: The dataloader, val_dataloader 0, does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` (try 15 which is the number of cpus on this machine) in the `DataLoader` init to improve performance.
+  rank_zero_warn(
+Current epoch at fit start is:  0
+Model is: SDM(
+  (sdm_module): SDMBase(
+    (top_k): Top_K(
+      (ReLU): ReLU()
+    )
+    (fc1): Linear(in_features=256, out_features=1000, bias=False)
+    (purkinje_layer): Linear(in_features=1000, out_features=1000, bias=False)
+  )
+)
+RELOADING VAL DATALOADER
+{'val/loss': 6.894250007324219, 'val/accuracy': tensor(0.0615)}
+{"epoch": 0, "elapsed_s": 100.1, "train_loss": 6.827442568609666, "train_acc": 0.04234186487788087, "frac_gaba_switched": 0.4129999876022339}
+{'val/loss': 6.892822475738526, 'val/accuracy': tensor(0.0661)}
+{"epoch": 1, "elapsed_s": 222.2, "train_loss": 6.893968747156923, "train_acc": 0.0680816786570369, "frac_gaba_switched": 0.8460000157356262}
+{'val/loss': 6.888194806213379, 'val/accuracy': tensor(0.0697)}
+{"epoch": 2, "elapsed_s": 343.5, "train_loss": 6.889903728368564, "train_acc": 0.07185636220726885, "frac_gaba_switched": 0.9470000267028809}
+{'val/loss': 6.883150710296631, 'val/accuracy': tensor(0.0726)}
+{"epoch": 3, "elapsed_s": 466.6, "train_loss": 6.8847473094590095, "train_acc": 0.07531180556477024, "frac_gaba_switched": 0.9760000109672546}
+{'val/loss': 6.877746190185547, 'val/accuracy': tensor(0.0750)}
+{"epoch": 4, "elapsed_s": 593.1, "train_loss": 6.879225955502057, "train_acc": 0.078092863771858, "frac_gaba_switched": 0.9869999885559082}
+{'val/loss': 6.871965789489746, 'val/accuracy': tensor(0.0767)}
+{"epoch": 5, "elapsed_s": 722.9, "train_loss": 6.873260753906822, "train_acc": 0.08030022627807304, "frac_gaba_switched": 0.9909999966621399}
+{'val/loss': 6.865822048492432, 'val/accuracy': tensor(0.0785)}
+{"epoch": 6, "elapsed_s": 811.5, "train_loss": 6.86686545537167, "train_acc": 0.08227420781209631, "frac_gaba_switched": 0.9950000047683716}
+{'val/loss': 6.859364019622803, 'val/accuracy': tensor(0.0794)}
+{"epoch": 7, "elapsed_s": 884.2, "train_loss": 6.86007804850738, "train_acc": 0.08357146258060034, "frac_gaba_switched": 0.9959999918937683}
+{'val/loss': 6.8525596583557125, 'val/accuracy': tensor(0.0806)}
+{"epoch": 8, "elapsed_s": 956.1, "train_loss": 6.852984312303419, "train_acc": 0.08472743990439965, "frac_gaba_switched": 0.996999979019165}
+{'val/loss': 6.845373343200683, 'val/accuracy': tensor(0.0803)}
+{"epoch": 9, "elapsed_s": 1023.6, "train_loss": 6.8454939763800775, "train_acc": 0.08533469875511936, "frac_gaba_switched": 0.996999979019165}
+{'val/loss': 6.8378842834472655, 'val/accuracy': tensor(0.0809)}
+{"epoch": 10, "elapsed_s": 1097.6, "train_loss": 6.837680566933435, "train_acc": 0.08557588511099645, "frac_gaba_switched": 0.996999979019165}
+{'val/loss': 6.830358770904541, 'val/accuracy': tensor(0.0807)}
+{"epoch": 11, "elapsed_s": 1171.0, "train_loss": 6.829560810567113, "train_acc": 0.08588731992004164, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.822704754486084, 'val/accuracy': tensor(0.0811)}
+{"epoch": 12, "elapsed_s": 1240.1, "train_loss": 6.821439602913688, "train_acc": 0.0860340611333261, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.814884623870849, 'val/accuracy': tensor(0.0813)}
+{"epoch": 13, "elapsed_s": 1314.3, "train_loss": 6.813251390203223, "train_acc": 0.08613162842939288, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.807362951965332, 'val/accuracy': tensor(0.0809)}
+{"epoch": 14, "elapsed_s": 1387.3, "train_loss": 6.804938872708146, "train_acc": 0.08616206942576572, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.7995739733886715, 'val/accuracy': tensor(0.0809)}
+{"epoch": 15, "elapsed_s": 1467.5, "train_loss": 6.796571248796404, "train_acc": 0.08621202388135192, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.791835809478759, 'val/accuracy': tensor(0.0811)}
+{"epoch": 16, "elapsed_s": 1540.1, "train_loss": 6.788102302129043, "train_acc": 0.08626431995204373, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.784158184661865, 'val/accuracy': tensor(0.0815)}
+{"epoch": 17, "elapsed_s": 1613.4, "train_loss": 6.7797106558287785, "train_acc": 0.08631505494599845, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.776348282623291, 'val/accuracy': tensor(0.0816)}
+{"epoch": 18, "elapsed_s": 1687.7, "train_loss": 6.771475234049316, "train_acc": 0.08637281478527, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.768932347106934, 'val/accuracy': tensor(0.0816)}
+{"epoch": 19, "elapsed_s": 1753.2, "train_loss": 6.7631060412898885, "train_acc": 0.08650472576955229, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.761135439300537, 'val/accuracy': tensor(0.0815)}
+{"epoch": 20, "elapsed_s": 1826.6, "train_loss": 6.754984024404874, "train_acc": 0.08660385414235615, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.753373759460449, 'val/accuracy': tensor(0.0820)}
+{"epoch": 21, "elapsed_s": 1899.3, "train_loss": 6.746800118585008, "train_acc": 0.0867552785858518, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.745795343017578, 'val/accuracy': tensor(0.0822)}
+{"epoch": 22, "elapsed_s": 1972.8, "train_loss": 6.738743390818862, "train_acc": 0.08695197425472245, "frac_gaba_switched": 0.9990000128746033}
+{'val/loss': 6.738567065582275, 'val/accuracy': tensor(0.0818)}
+{"epoch": 23, "elapsed_s": 2046.4, "train_loss": 6.730608873130366, "train_acc": 0.0869348024106147, "frac_gaba_switched": 1.0}
+{'val/loss': 6.73122540435791, 'val/accuracy': tensor(0.0822)}
+{"epoch": 24, "elapsed_s": 2119.5, "train_loss": 6.722655635921985, "train_acc": 0.0869621212535134, "frac_gaba_switched": 1.0}
+{'val/loss': 6.723954080657959, 'val/accuracy': tensor(0.0821)}
+{"epoch": 25, "elapsed_s": 2193.4, "train_loss": 6.714946909605197, "train_acc": 0.0871260343109056, "frac_gaba_switched": 1.0}
+{'val/loss': 6.7167180233764645, 'val/accuracy': tensor(0.0822)}
+{"epoch": 26, "elapsed_s": 2272.2, "train_loss": 6.707179835482835, "train_acc": 0.08699802601846597, "frac_gaba_switched": 1.0}
+{'val/loss': 6.709889406433105, 'val/accuracy': tensor(0.0824)}
+{"epoch": 27, "elapsed_s": 2347.0, "train_loss": 6.699480697590729, "train_acc": 0.08717911091996594, "frac_gaba_switched": 1.0}
+{'val/loss': 6.70322407623291, 'val/accuracy': tensor(0.0823)}
+{"epoch": 28, "elapsed_s": 2421.2, "train_loss": 6.692058849593314, "train_acc": 0.08718457468854568, "frac_gaba_switched": 1.0}
+{'val/loss': 6.695999758300781, 'val/accuracy': tensor(0.0826)}
+{"epoch": 29, "elapsed_s": 2495.1, "train_loss": 6.684600106297569, "train_acc": 0.08724701775802843, "frac_gaba_switched": 1.0}
+{'val/loss': 6.689039414978027, 'val/accuracy': tensor(0.0818)}
+{"epoch": 30, "elapsed_s": 2568.4, "train_loss": 6.677264145856611, "train_acc": 0.08741405296889476, "frac_gaba_switched": 1.0}
+{'val/loss': 6.682532455749512, 'val/accuracy': tensor(0.0828)}
+{"epoch": 31, "elapsed_s": 2641.9, "train_loss": 6.669926579051247, "train_acc": 0.08736644012841417, "frac_gaba_switched": 1.0}
+{'val/loss': 6.676032681579589, 'val/accuracy': tensor(0.0822)}
+{"epoch": 32, "elapsed_s": 2713.2, "train_loss": 6.6628160274898205, "train_acc": 0.08737268443536245, "frac_gaba_switched": 1.0}
+{'val/loss': 6.669024553070068, 'val/accuracy': tensor(0.0827)}
+{"epoch": 33, "elapsed_s": 2784.6, "train_loss": 6.655885054974197, "train_acc": 0.08749835111269647, "frac_gaba_switched": 1.0}
+{'val/loss': 6.663021865539551, 'val/accuracy': tensor(0.0821)}
+{"epoch": 34, "elapsed_s": 2856.5, "train_loss": 6.648792527452557, "train_acc": 0.08754128072296585, "frac_gaba_switched": 1.0}
+{'val/loss': 6.656365998382569, 'val/accuracy': tensor(0.0823)}
+{"epoch": 35, "elapsed_s": 2930.5, "train_loss": 6.64189177125318, "train_acc": 0.08764040909576971, "frac_gaba_switched": 1.0}
+{'val/loss': 6.650793493652344, 'val/accuracy': tensor(0.0827)}
+{"epoch": 36, "elapsed_s": 3002.6, "train_loss": 6.634946484090661, "train_acc": 0.08767631386072229, "frac_gaba_switched": 1.0}
+{'val/loss': 6.644094478912353, 'val/accuracy': tensor(0.0823)}
+{"epoch": 37, "elapsed_s": 3074.8, "train_loss": 6.628487661134639, "train_acc": 0.08768177762930203, "frac_gaba_switched": 1.0}
+{'val/loss': 6.637525804290772, 'val/accuracy': tensor(0.0825)}
+{"epoch": 38, "elapsed_s": 3152.9, "train_loss": 6.621770196315744, "train_acc": 0.08774422069878478, "frac_gaba_switched": 1.0}
+{'val/loss': 6.631887963867188, 'val/accuracy': tensor(0.0822)}
+{"epoch": 39, "elapsed_s": 3228.2, "train_loss": 6.6151111341028885, "train_acc": 0.08781837184379554, "frac_gaba_switched": 1.0}
+{'val/loss': 6.624805348815918, 'val/accuracy': tensor(0.0824)}
+{"epoch": 40, "elapsed_s": 3300.7, "train_loss": 6.608708318496706, "train_acc": 0.08790501160270285, "frac_gaba_switched": 1.0}
+{'val/loss': 6.619833845214844, 'val/accuracy': tensor(0.0824)}
+{"epoch": 41, "elapsed_s": 3374.0, "train_loss": 6.602032282042326, "train_acc": 0.08791671967823086, "frac_gaba_switched": 1.0}
+{'val/loss': 6.613562776794433, 'val/accuracy': tensor(0.0828)}
+{"epoch": 42, "elapsed_s": 3447.1, "train_loss": 6.595800407329397, "train_acc": 0.08809936565646789, "frac_gaba_switched": 1.0}
+{'val/loss': 6.607410206451416, 'val/accuracy': tensor(0.0828)}
+{"epoch": 43, "elapsed_s": 3522.2, "train_loss": 6.589459540002225, "train_acc": 0.08811731803894418, "frac_gaba_switched": 1.0}
+{'val/loss': 6.601821519622803, 'val/accuracy': tensor(0.0826)}
+{"epoch": 44, "elapsed_s": 3595.8, "train_loss": 6.583218122859446, "train_acc": 0.08821644641174804, "frac_gaba_switched": 1.0}
+{'val/loss': 6.595900529937744, 'val/accuracy': tensor(0.0826)}
+{"epoch": 45, "elapsed_s": 3671.9, "train_loss": 6.576952376426846, "train_acc": 0.0881087321168903, "frac_gaba_switched": 1.0}
+{'val/loss': 6.589961690826416, 'val/accuracy': tensor(0.0834)}
+{"epoch": 46, "elapsed_s": 3745.5, "train_loss": 6.570861558873311, "train_acc": 0.0883998729283536, "frac_gaba_switched": 1.0}
+{'val/loss': 6.584138464050293, 'val/accuracy': tensor(0.0833)}
+{"epoch": 47, "elapsed_s": 3837.0, "train_loss": 6.564813796504988, "train_acc": 0.0883678708552437, "frac_gaba_switched": 1.0}
+{'val/loss': 6.578344141693115, 'val/accuracy': tensor(0.0827)}
+{"epoch": 48, "elapsed_s": 3933.5, "train_loss": 6.558729396994691, "train_acc": 0.0886316928238083, "frac_gaba_switched": 1.0}
+{'val/loss': 6.572495302581787, 'val/accuracy': tensor(0.0829)}
+{"epoch": 49, "elapsed_s": 4031.6, "train_loss": 6.552751661514637, "train_acc": 0.08861217936459494, "frac_gaba_switched": 1.0}
+SAVED pretrained/SDM_1K_k10_ImageNet32_s0_ep50.ckpt
