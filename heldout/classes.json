@@ -1,0 +1,548 @@
+{
+ "vehicle_classes": [
+  "schooner",
+  "airliner",
+  "warplane",
+  "airship",
+  "balloon",
+  "space_shuttle",
+  "fireboat",
+  "gondola",
+  "speedboat",
+  "lifeboat",
+  "canoe",
+  "yawl",
+  "catamaran",
+  "trimaran",
+  "container_ship",
+  "liner",
+  "pirate",
+  "aircraft_carrier",
+  "submarine",
+  "wreck",
+  "half_track",
+  "tank",
+  "missile",
+  "bobsled",
+  "bicycle-built-for-two",
+  "mountain_bike",
+  "freight_car",
+  "passenger_car",
+  "motor_scooter",
+  "forklift",
+  "electric_locomotive",
+  "steam_locomotive",
+  "amphibian",
+  "ambulance",
+  "beach_wagon",
+  "cab",
+  "convertible",
+  "jeep",
+  "limousine",
+  "minivan",
+  "Model_T",
+  "racer",
+  "sports_car",
+  "go-kart",
+  "golfcart",
+  "moped",
+  "snowplow",
+  "fire_engine",
+  "garbage_truck",
+  "pickup",
+  "tow_truck",
+  "trailer_truck",
+  "moving_van",
+  "police_van",
+  "recreational_vehicle",
+  "streetcar",
+  "snowmobile",
+  "tractor",
+  "mobile_home",
+  "tricycle",
+  "unicycle",
+  "wing",
+  "projectile",
+  "harvester",
+  "thresher",
+  "car_wheel",
+  "paddlewheel",
+  "car_mirror",
+  "grille",
+  "trolleybus",
+  "bullet_train",
+  "minibus",
+  "school_bus"
+ ],
+ "vehicle_ids": [
+  220,
+  229,
+  230,
+  231,
+  232,
+  233,
+  234,
+  235,
+  236,
+  237,
+  238,
+  239,
+  240,
+  241,
+  242,
+  243,
+  244,
+  245,
+  246,
+  247,
+  248,
+  249,
+  250,
+  251,
+  253,
+  254,
+  255,
+  256,
+  259,
+  260,
+  261,
+  262,
+  263,
+  264,
+  265,
+  266,
+  267,
+  268,
+  269,
+  270,
+  271,
+  272,
+  273,
+  274,
+  275,
+  276,
+  277,
+  278,
+  279,
+  280,
+  281,
+  282,
+  283,
+  284,
+  285,
+  286,
+  287,
+  288,
+  289,
+  290,
+  291,
+  502,
+  541,
+  553,
+  554,
+  562,
+  563,
+  575,
+  724,
+  881,
+  886,
+  919,
+  961
+ ],
+ "control_classes": [
+  "jaguar",
+  "black-footed_ferret",
+  "tiger",
+  "guinea_pig",
+  "Scotch_terrier",
+  "Boston_bull",
+  "Greater_Swiss_Mountain_dog",
+  "Arctic_fox",
+  "redbone",
+  "wallaby",
+  "ant",
+  "starfish",
+  "grand_piano",
+  "shopping_cart",
+  "crib",
+  "table_lamp",
+  "rocking_chair",
+  "entertainment_center",
+  "maraca",
+  "electric_guitar",
+  "flute",
+  "valley",
+  "junco",
+  "goose",
+  "loggerhead",
+  "whiptail",
+  "alligator_lizard",
+  "eft",
+  "bullfrog",
+  "digital_clock",
+  "radio_telescope",
+  "cannon",
+  "web_site",
+  "hook",
+  "potter's_wheel",
+  "hard_disc",
+  "buckle",
+  "tripod",
+  "harvestman",
+  "fiddler_crab",
+  "ladybug",
+  "patio",
+  "church",
+  "bookshop",
+  "bannister",
+  "honeycomb",
+  "plate_rack",
+  "broccoli",
+  "cauliflower",
+  "handkerchief",
+  "running_shoe",
+  "tub",
+  "kimono",
+  "golf_ball",
+  "bonnet",
+  "bow_tie",
+  "eggnog",
+  "chain",
+  "wine_bottle",
+  "abaya",
+  "lipstick",
+  "rugby_ball",
+  "envelope",
+  "academic_gown",
+  "barrel",
+  "cowboy_boot",
+  "maze",
+  "horizontal_bar",
+  "volleyball",
+  "bib",
+  "ballplayer",
+  "velvet",
+  "rubber_eraser"
+ ],
+ "control_ids": [
+  29,
+  39,
+  75,
+  100,
+  108,
+  112,
+  113,
+  158,
+  180,
+  215,
+  223,
+  224,
+  226,
+  258,
+  297,
+  303,
+  309,
+  315,
+  337,
+  345,
+  355,
+  359,
+  388,
+  419,
+  457,
+  465,
+  468,
+  495,
+  498,
+  522,
+  536,
+  538,
+  552,
+  561,
+  565,
+  572,
+  579,
+  596,
+  601,
+  614,
+  621,
+  678,
+  689,
+  705,
+  717,
+  729,
+  730,
+  736,
+  737,
+  749,
+  759,
+  764,
+  769,
+  791,
+  804,
+  816,
+  822,
+  826,
+  830,
+  852,
+  866,
+  875,
+  878,
+  895,
+  904,
+  909,
+  921,
+  923,
+  935,
+  940,
+  953,
+  968,
+  996
+ ],
+ "coverage_full": {
+  "airplane": {
+   "max_sim": 0.836,
+   "nearest": [
+    "warplane",
+    "airliner",
+    "corkscrew"
+   ]
+  },
+  "automobile": {
+   "max_sim": 0.821,
+   "nearest": [
+    "convertible",
+    "pickup",
+    "sports_car"
+   ]
+  },
+  "bird": {
+   "max_sim": 0.8,
+   "nearest": [
+    "hornbill",
+    "langur",
+    "hummingbird"
+   ]
+  },
+  "cat": {
+   "max_sim": 0.823,
+   "nearest": [
+    "collie",
+    "Siamese_cat",
+    "Australian_terrier"
+   ]
+  },
+  "deer": {
+   "max_sim": 0.798,
+   "nearest": [
+    "red_wolf",
+    "red_fox",
+    "kit_fox"
+   ]
+  },
+  "dog": {
+   "max_sim": 0.813,
+   "nearest": [
+    "collie",
+    "Tibetan_terrier",
+    "Dandie_Dinmont"
+   ]
+  },
+  "frog": {
+   "max_sim": 0.729,
+   "nearest": [
+    "langur",
+    "squirrel_monkey",
+    "gibbon"
+   ]
+  },
+  "horse": {
+   "max_sim": 0.786,
+   "nearest": [
+    "Staffordshire_bullterrier",
+    "Saluki",
+    "sorrel"
+   ]
+  },
+  "ship": {
+   "max_sim": 0.811,
+   "nearest": [
+    "container_ship",
+    "speedboat",
+    "amphibian"
+   ]
+  },
+  "truck": {
+   "max_sim": 0.791,
+   "nearest": [
+    "pickup",
+    "minibus",
+    "jeep"
+   ]
+  }
+ },
+ "coverage_noveh": {
+  "airplane": {
+   "max_sim": 0.79,
+   "nearest": [
+    "corkscrew",
+    "fountain_pen",
+    "pelican"
+   ]
+  },
+  "automobile": {
+   "max_sim": 0.692,
+   "nearest": [
+    "crash_helmet",
+    "digital_watch",
+    "joystick"
+   ]
+  },
+  "bird": {
+   "max_sim": 0.8,
+   "nearest": [
+    "hornbill",
+    "langur",
+    "hummingbird"
+   ]
+  },
+  "cat": {
+   "max_sim": 0.823,
+   "nearest": [
+    "collie",
+    "Siamese_cat",
+    "Australian_terrier"
+   ]
+  },
+  "deer": {
+   "max_sim": 0.798,
+   "nearest": [
+    "red_wolf",
+    "red_fox",
+    "kit_fox"
+   ]
+  },
+  "dog": {
+   "max_sim": 0.813,
+   "nearest": [
+    "collie",
+    "Tibetan_terrier",
+    "Dandie_Dinmont"
+   ]
+  },
+  "frog": {
+   "max_sim": 0.729,
+   "nearest": [
+    "langur",
+    "squirrel_monkey",
+    "gibbon"
+   ]
+  },
+  "horse": {
+   "max_sim": 0.786,
+   "nearest": [
+    "Staffordshire_bullterrier",
+    "Saluki",
+    "sorrel"
+   ]
+  },
+  "ship": {
+   "max_sim": 0.754,
+   "nearest": [
+    "drilling_platform",
+    "fountain_pen",
+    "paintbrush"
+   ]
+  },
+  "truck": {
+   "max_sim": 0.682,
+   "nearest": [
+    "bearskin",
+    "Polaroid_camera",
+    "cassette"
+   ]
+  }
+ },
+ "coverage_randctrl": {
+  "airplane": {
+   "max_sim": 0.836,
+   "nearest": [
+    "warplane",
+    "airliner",
+    "corkscrew"
+   ]
+  },
+  "automobile": {
+   "max_sim": 0.821,
+   "nearest": [
+    "convertible",
+    "pickup",
+    "sports_car"
+   ]
+  },
+  "bird": {
+   "max_sim": 0.8,
+   "nearest": [
+    "hornbill",
+    "langur",
+    "hummingbird"
+   ]
+  },
+  "cat": {
+   "max_sim": 0.823,
+   "nearest": [
+    "collie",
+    "Siamese_cat",
+    "Australian_terrier"
+   ]
+  },
+  "deer": {
+   "max_sim": 0.798,
+   "nearest": [
+    "red_wolf",
+    "red_fox",
+    "kit_fox"
+   ]
+  },
+  "dog": {
+   "max_sim": 0.813,
+   "nearest": [
+    "collie",
+    "Tibetan_terrier",
+    "Dandie_Dinmont"
+   ]
+  },
+  "frog": {
+   "max_sim": 0.729,
+   "nearest": [
+    "langur",
+    "squirrel_monkey",
+    "gibbon"
+   ]
+  },
+  "horse": {
+   "max_sim": 0.786,
+   "nearest": [
+    "Staffordshire_bullterrier",
+    "Saluki",
+    "sorrel"
+   ]
+  },
+  "ship": {
+   "max_sim": 0.811,
+   "nearest": [
+    "container_ship",
+    "speedboat",
+    "amphibian"
+   ]
+  },
+  "truck": {
+   "max_sim": 0.791,
+   "nearest": [
+    "pickup",
+    "minibus",
+    "jeep"
+   ]
+  }
+ }
+}

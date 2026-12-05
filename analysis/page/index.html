@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDMLP Results Log</title>
+<style>
+/* VOICE: plain research log for a teammate
+   IDEA: a terminal-like lab notebook
+   PICTURE: the charts
+   COLOUR and TYPE: #101211 ground, #cdd3cc ink, #8a938b muted (rohanrrb.github.io); system monospace
+   LAYOUT: one left-aligned column, hairline rules */
+:root{color-scheme:dark;--bg:#101211;--ink:#cdd3cc;--mut:#8a938b;--hi:#e2e7e0;--rule:#3f4a43;--line:#232825;--bar:#cdd3cc;--track:#1c201e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;overflow-x:clip}
+.wrap{max-width:1040px;padding:8vh 1.5rem 4rem clamp(1.5rem,8vw,7rem)}
+header{margin-bottom:2.5rem}
+h1{font-size:22px;line-height:1.3;margin:0 0 .5rem;font-weight:700;color:var(--hi)}
+.lede{color:var(--mut);max-width:80ch;margin:0}
+a{color:var(--hi);text-decoration:underline;text-decoration-color:#5d6a61;text-underline-offset:4px}
+a:hover{color:#fff;text-decoration-color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:1rem}nav a{color:var(--mut)}
+section{border-top:1px solid var(--rule);padding:1.8rem 0 2.6rem}
+h2{font-size:18px;line-height:1.3;margin:0 0 1rem;font-weight:700;color:var(--hi)}
+h3{font-size:14px;margin:2rem 0 .6rem;font-weight:700;color:var(--hi)}
+p{max-width:80ch;margin:0 0 .9rem}
+b{font-weight:700;color:var(--hi)}
+dl.nums{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 20px;margin:.4rem 0 1rem;max-width:80ch}
+dl.nums dt{color:var(--mut)}dl.nums dd{margin:0;color:var(--hi);font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+th{font-weight:400;color:var(--mut);border-bottom:1px solid var(--rule)}
+.scroll{overflow-x:auto}.scroll+p,.scroll+dl{margin-top:1.2rem}
+.rows{display:grid;gap:8px;margin:8px 0 6px;max-width:640px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:13px}
+.track{height:6px;background:var(--track);border-radius:3px;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:3px}
+.track i.alt{background:#5d6a61}
+.track b{position:absolute;top:-5px;bottom:-5px;width:1px;background:var(--mut)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+.axis{font-size:12px;color:var(--mut)}
+img{width:100%;height:auto;display:block;margin:6px 0 4px}
+.status{color:var(--mut)}
+details{margin:6px 0}summary{cursor:pointer;color:var(--hi);min-height:32px;line-height:32px}
+.list{font-size:12px;color:var(--mut);columns:3 16em;column-gap:24px;max-width:none}
+code{color:var(--hi);overflow-wrap:anywhere}
+ul{padding-left:18px;max-width:80ch;margin:0 0 .9rem}li{margin:3px 0}li::marker{color:var(--mut)}
+.editbar{position:fixed;right:max(16px,2vw);bottom:16px;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px;z-index:5}
+.editbar[hidden]{display:none}
+.editbar button{font:inherit;color:var(--hi);background:transparent;border:1px solid var(--rule);border-radius:4px;min-height:36px;padding:0 14px;cursor:pointer}
+.editbar button:hover{border-color:var(--ink);color:#fff}
+.editbar button:focus-visible,[contenteditable]:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.editbar .st{color:var(--mut);font-size:12px}
+html.editing [contenteditable]{text-decoration:underline dashed var(--rule);text-underline-offset:5px;cursor:text}
+html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opacity:.55}
+@media(max-width:600px){body{font-size:13px}.wrap{padding:6vh 1rem 3rem}dl.nums{grid-template-columns:1fr}dl.nums dd{margin-bottom:6px}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3.5em}}
+</style></head><body>
+<div class="wrap">
+<header>
+<h1>SDMLP plasticity: results log</h1>
+<p class="lede">Sparse Distributed Memory MLP (Bricken et al., ICLR 2023) on Split CIFAR-10.</p>
+<nav class="scroll"><a href="#s1">1 · SDMLP (1k neurons)</a><a href="#s2">2 · incomplete training</a></nav>
+</header>
+
+<section id="s1">
+<h2>1 · SDMLP (1k neurons)</h2>
+<p>Reproduction of the paper's 1k-neuron result. Note that the main results of the original paper use 10k neurons (Table 1); the 1k results are in the appendix (F.1, Table 5).</p>
+
+<h3>params</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>pre-training</th><th>cl</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td colspan="2">1k neurons, top-k with k = 10, on frozen 256-d ConvMixer embeddings</td></tr>
+<tr><td>Data</td><td>ImageNet32, 1k classes</td><td>Split CIFAR-10: 5 tasks × 2 classes (no task labels)</td></tr>
+<tr><td>Epochs</td><td>300</td><td>2k/task</td></tr>
+<tr><td>Optimiser</td><td>SGD, momentum 0.9, lr 0.03</td><td>SGD, lr 0.05</td></tr>
+<tr><td>Splits</td><td>N/A</td><td>Ordinal + random 3, 15, 27, 97; seed 0</td></tr>
+</tbody></table></div>
+
+<h3>result</h3>
+<dl class="nums">
+<dt>2k epochs/task final acc (5 splits)</dt><dd>0.621 ± 0.020</dd>
+<dt>paper (F.1, Table 5)</dt><dd>0.63</dd>
+</dl>
+<p>Final acc by class split (tick = paper's 0.63):</p>
+<div class="rows" id="splits"></div>
+<p>We use our own pre-trained checkpoint, since no author checkpoint is public. We use only 1k neurons, and it seems 1k is enough neurons to observe general behaviour.</p>
+
+<h3>loss</h3>
+<img src="fig0_loss_curves.png" alt="Pre-training loss falls from about 6.9 to 5.8 over 300 epochs. CL train loss resets to about 2.3 at each task switch; validation loss on all seen tasks rises after each switch.">
+
+<h3>accuracy on each task during cl (ordinal split)</h3>
+<img src="fig_tasks_full.png" alt="Each task's test accuracy through CL. Each new task rises to about 0.95. In task 5 (ship, truck), task 1 (airplane, automobile) falls from 0.83 to 0.37 while tasks 2 and 3 rise slightly.">
+<p>During task 5 (ship, truck), task 1 (airplane, automobile) falls from 0.83 to 0.37, while bird/cat and deer/dog rise slightly: a new task mostly overwrites the earlier task it resembles.</p>
+
+<h3>forgetting vs paper</h3>
+<p>The paper's Fig. 20 (F.1) plots accuracy on the first three tasks through CL, averaged over 5 splits. Ours (1k neurons, same averaging) has the same shape, with old tasks declining gradually and a small drop at each task switch, but ends lower:</p>
+<dl class="nums">
+<dt>task 1 final acc, paper / ours</dt><dd>≈0.55 / 0.38</dd>
+<dt>task 2 final acc, paper / ours</dt><dd>≈0.65 / 0.54</dd>
+<dt>task 3 final acc, paper / ours</dt><dd>≈0.65 / 0.52</dd>
+</dl>
+</section>
+
+<section id="s2">
+<h2>2 · incomplete training</h2>
+<p><b>Motivation.</b> Is SDMLP really a continual learner? If so, it should be able to obtain forward transfer without catastrophic forgetting.</p>
+<p>Hypothesis: SDMLP switches its neurons from dense to sparse (top-k) only once, during pre-training. If pre-training never saw a class, we expect the network to learn it during CL by overwriting neurons other classes use, so learning it should cost the other classes more than usual.</p>
+<p>Note that fewer epochs are used for this experiment w.l.o.g.</p>
+
+<h3>2a · baseline: SDMLP with fewer epochs</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>pre-training</th><th>cl</th></tr></thead>
+<tbody>
+<tr><td>Epochs</td><td>50 (originally 300)</td><td>200/task (originally 2k)</td></tr>
+<tr><td>Everything else</td><td colspan="2">same</td></tr>
+</tbody></table></div>
+<p>Shortening CL alone, starting from section 1's 300-epoch pre-trained model:</p>
+<dl class="nums">
+<dt>200 epochs/task final acc (5 splits)</dt><dd>0.682 ± 0.024</dd>
+<dt>2k epochs/task final acc (5 splits)</dt><dd>0.621 ± 0.020</dd>
+</dl>
+<img src="fig_tasks_short300.png" alt="Each task's test accuracy with 200 CL epochs per task. Same shape as the full run; in task 5, task 1 (airplane, automobile) falls from 0.88 to 0.52.">
+<p>Same general forgetting structure, so fewer epochs should be okay for experimentation.</p>
+<p><b>With 50-epoch pre-training:</b> <span class="status">running</span></p>
+
+<h3>2b · incomplete training: no vehicles in pre-training</h3>
+<p>As 2a, but we leave out the vehicle classes in pre-training (airplane, automobile, ship and truck): 73 ImageNet32 classes, 7.4% of images.</p>
+<p>Nearest pre-training class to each vehicle class, as cosine similarity of mean embeddings (other CIFAR-10 classes are unchanged):</p>
+<div class="rows" id="cov"></div>
+<details><summary>the 73 removed vehicle classes</summary>
+<p class="list" id="veh"></p>
+</details>
+<p><b>Result:</b> <span class="status">running</span></p>
+
+<h3>2c · control: random classes removed from pre-training</h3>
+<p>As 2b, but removing 73 random ImageNet32 classes unrelated to CIFAR-10 instead, to separate "missing vehicles" from "less data". Every CIFAR-10 class keeps its nearest pre-training class.</p>
+<details><summary>the 73 removed control classes</summary>
+<p class="list" id="ctl"></p>
+</details>
+<p><b>Result:</b> <span class="status">running</span></p>
+</section>
+</div>
+<div class="editbar" id="editbar" hidden><span class="st" id="edst"></span><button type="button" id="edcancel" hidden>Cancel</button><button type="button" id="edbtn">Edit</button></div>
+<script>{
+const splits=[['Ordinal',.6446],['Random 3',.6016],['Random 15',.6069],['Random 27',.6412],['Random 97',.6127]];
+const lo=.5,hi=.7,pct=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+document.getElementById('splits').innerHTML=splits.map(r=>`<div class="row"><span>${r[0]}</span><span class="track"><i style="width:${pct(r[1])}%"></i><b style="left:${pct(.63)}%"></b></span><span class="v">${r[1].toFixed(3)}</span></div>`).join('')+
+ `<div class="row axis"><span></span><span style="display:flex;justify-content:space-between"><span>0.50</span><span>0.70</span></span><span></span></div>`;
+const cov=[['airplane',.836,.79],['automobile',.821,.692],['ship',.811,.754],['truck',.791,.682]];
+const lo2=.6,hi2=.9,p2=v=>((v-lo2)/(hi2-lo2)*100).toFixed(1);
+document.getElementById('cov').innerHTML=cov.map(c=>`<div class="row"><span>${c[0]}, full</span><span class="track"><i style="width:${p2(c[1])}%"></i></span><span class="v">${c[1].toFixed(3)}</span></div><div class="row"><span>${c[0]}, no vehicles</span><span class="track"><i class="alt" style="width:${p2(c[2])}%"></i></span><span class="v">${c[2].toFixed(3)}</span></div>`).join('')+
+ `<div class="row axis"><span></span><span style="display:flex;justify-content:space-between"><span>0.60</span><span>0.90</span></span><span></span></div>`;
+const veh="schooner airliner warplane airship balloon space_shuttle fireboat gondola speedboat lifeboat canoe yawl catamaran trimaran container_ship liner pirate aircraft_carrier submarine wreck half_track tank missile bobsled bicycle-built-for-two mountain_bike freight_car passenger_car motor_scooter forklift electric_locomotive steam_locomotive amphibian ambulance beach_wagon cab convertible jeep limousine minivan Model_T racer sports_car go-kart golfcart moped snowplow fire_engine garbage_truck pickup tow_truck trailer_truck moving_van police_van recreational_vehicle streetcar snowmobile tractor mobile_home tricycle unicycle wing projectile harvester thresher car_wheel paddlewheel car_mirror grille trolleybus bullet_train minibus school_bus";
+const ctl="jaguar black-footed_ferret tiger guinea_pig Scotch_terrier Boston_bull Greater_Swiss_Mountain_dog Arctic_fox redbone wallaby ant starfish grand_piano shopping_cart crib table_lamp rocking_chair entertainment_center maraca electric_guitar flute valley junco goose loggerhead whiptail alligator_lizard eft bullfrog digital_clock radio_telescope cannon web_site hook potter's_wheel hard_disc buckle tripod harvestman fiddler_crab ladybug patio church bookshop bannister honeycomb plate_rack broccoli cauliflower handkerchief running_shoe tub kimono golf_ball bonnet bow_tie eggnog chain wine_bottle abaya lipstick rugby_ball envelope academic_gown barrel cowboy_boot maze horizontal_bar volleyball bib ballplayer velvet rubber_eraser";
+document.getElementById('veh').textContent=veh.split(' ').join(' · ');
+document.getElementById('ctl').textContent=ctl.split(' ').join(' · ');
+}</script>
+<script>{
+/* In-place editing: text edits are written into the page source and published as a new version.
+   Charts drawn from the arrays above are data, not editable here (dimmed while editing). */
+const ED='h1,.lede,h2,h3,p,li,summary,th,td,dt,dd', DYN='#splits,#cov,#veh,#ctl';
+const bar=document.getElementById('editbar'),btn=document.getElementById('edbtn'),cancel=document.getElementById('edcancel'),st=document.getElementById('edst');
+let art=null,editing=false,saved=null;
+const targets=()=>[...document.querySelectorAll(ED)].filter(e=>!e.closest(DYN)&&!e.closest('.editbar')&&!e.parentElement.closest(ED));
+function setEditing(on){
+  editing=on;document.documentElement.classList.toggle('editing',on);
+  for(const e of targets()){if(on)e.setAttribute('contenteditable','true');else e.removeAttribute('contenteditable')}
+  btn.textContent=on?'Save':'Edit';cancel.hidden=!on;
+}
+document.addEventListener('paste',ev=>{if(!editing||!ev.target.closest('[contenteditable]'))return;ev.preventDefault();
+  const t=(ev.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+function cleanDoc(){
+  const c=document.documentElement.cloneNode(true);
+  c.classList.remove('editing');if(!c.getAttribute('class'))c.removeAttribute('class');
+  c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  c.querySelectorAll(DYN).forEach(e=>e.innerHTML='');
+  /* drop anything the viewer injected into <head> before our own <meta charset> */
+  const head=c.querySelector('head');let n=head&&head.firstChild;
+  while(n&&!(n.nodeType===1&&n.tagName==='META'&&n.hasAttribute('charset'))){const nx=n.nextSibling;n.remove();n=nx}
+  c.querySelectorAll('artifact-sync,artifact-local').forEach(e=>e.replaceWith(...e.childNodes));
+  c.querySelector('#edbtn').removeAttribute('disabled');
+  c.querySelector('#editbar').setAttribute('hidden','');c.querySelector('#edbtn').textContent='Edit';c.querySelector('#edcancel').setAttribute('hidden','');c.querySelector('#edst').textContent='';
+  return '<!DOCTYPE html>\n'+c.outerHTML;
+}
+btn.addEventListener('click',async()=>{
+  if(!editing){saved=targets().map(e=>[e,e.innerHTML]);st.textContent='Editing';setEditing(true);return}
+  btn.disabled=true;st.textContent='Saving…';
+  const html=cleanDoc();setEditing(false);
+  try{await art.publish(html);st.textContent='Saved'}
+  catch(err){const m=String(err&&(err.code||err.message||err));
+    st.textContent=/conflict/i.test(m)?'Someone saved first; reloading':/not_writer|not_granted/i.test(m)?'Read-only for you':'Save failed: '+m.slice(0,60);
+    if(/not_writer|not_granted/i.test(m))bar.hidden=true}
+  finally{btn.disabled=false}
+});
+cancel.addEventListener('click',()=>{if(saved)for(const[e,h]of saved)e.innerHTML=h;setEditing(false);st.textContent=''});
+document.addEventListener('keydown',ev=>{if(editing&&(ev.metaKey||ev.ctrlKey)&&ev.key==='s'){ev.preventDefault();btn.click()}if(editing&&ev.key==='Escape')cancel.click()});
+try{const u=window.claude&&window.claude.use&&window.claude.use('artifact');if(u)u.then(a=>{if(a){art=a;bar.hidden=false}}).catch(()=>{})}catch(e){}
+}</script>
+</body></html>
