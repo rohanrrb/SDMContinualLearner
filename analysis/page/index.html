@@ -146,6 +146,11 @@ ul{padding-left:18px;max-width:80ch;margin:0 0 .9rem}li{margin:3px 0}li::marker{
 <img src="fig_heldout.png" alt="Two bar charts, mean over 5 splits. Left: when a vehicle task is learned, earlier vehicle classes lose 0.17 (full) vs 0.21 (no vehicles); earlier other classes lose 0.10 in both. Right: final accuracy of vehicle classes 0.77 vs 0.71; other classes 0.63 vs 0.64.">
 <p>Without vehicles in pre-training, SDMLP still learns vehicles, but more slowly, and later vehicle tasks overwrite earlier vehicle classes more. Other classes are unaffected.</p>
 
+<h3>vehicles last</h3>
+<p>Same two checkpoints, but with all vehicle classes after the animals, so vehicles can only take neurons the animals already use (one run each, seed 0):</p>
+<img src="fig_tasks_vehlast.png" alt="Two panels, full pre-training and no vehicles, task order bird/cat, deer/dog, frog/horse, airplane/automobile, ship/truck. In both, the animal tasks hold steady or rise slightly during the vehicle tasks. During task 5 (ship, truck), airplane/automobile falls from 0.95 to 0.62 with full pre-training and from 0.97 to 0.47 without vehicles.">
+<p>The animal tasks do not drop during the vehicle tasks in either run. Ship/truck overwrites airplane/automobile more without vehicle pre-training (0.33 vs 0.50 lost), the same pattern as above, larger.</p>
+
 <h3>why the effect is small</h3>
 <p>Nearest-neuron similarity: cosine between a CIFAR test image's embedding and its best-matching neuron after 50-epoch pre-training, averaged per class.</p>
 <div class="scroll"><table>

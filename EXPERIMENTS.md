@@ -133,7 +133,7 @@ scripts/pretrain_then_cl.sh ep50_randctrl 50 --data_subdir ImageNet32_randctrl  
   forgetting is confined to the classes pre-training did not cover. Short schedule, one seed;
   a full-length rerun would confirm.
 
-### E2d. Vehicles last (running as of 2026-12-05)
+### E2d. Vehicles last
 
 Same two checkpoints as E2a/E2b, but the task order puts all vehicle classes after the animals:
 bird/cat, deer/dog, frog/horse, airplane/automobile, ship/truck. Then the vehicle tasks can only take
@@ -144,6 +144,12 @@ neurons the animal classes already use, so this tests whether learning uncovered
 heldout/make_vehlast_split.sh      # writes data/splits/ConvMixerEmbeddings/CIFAR10_VehLast/
 scripts/vehlast_cl.sh              # run ids short200_pre{ep50,ep50_noveh}_vehlast_s0
 ```
+
+Result (seed 0): final accuracy 0.725 (full) vs 0.698 (no vehicles). The animal tasks do not drop during
+the vehicle tasks in either run (mean animal-class accuracy 0.651 → 0.682 full, 0.660 → 0.691 no
+vehicles). Ship/truck overwrites airplane/automobile more without vehicle pre-training (0.95 → 0.62
+vs 0.97 → 0.47). Same conclusion as E2b, with a larger vehicle-on-vehicle effect: the extra
+forgetting stays among the uncovered classes.
 
 ### Checkpoints
 
