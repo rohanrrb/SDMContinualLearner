@@ -133,6 +133,31 @@ scripts/pretrain_then_cl.sh ep50_randctrl 50 --data_subdir ImageNet32_randctrl  
   forgetting is confined to the classes pre-training did not cover. Short schedule, one seed;
   a full-length rerun would confirm.
 
+### E2d. Vehicles last (running as of 2026-12-05)
+
+Same two checkpoints as E2a/E2b, but the task order puts all vehicle classes after the animals:
+bird/cat, deer/dog, frog/horse, airplane/automobile, ship/truck. Then the vehicle tasks can only take
+neurons the animal classes already use, so this tests whether learning uncovered classes costs the
+*other* classes more. Seed 0, short schedule.
+
+```bash
+heldout/make_vehlast_split.sh      # writes data/splits/ConvMixerEmbeddings/CIFAR10_VehLast/
+scripts/vehlast_cl.sh              # run ids short200_pre{ep50,ep50_noveh}_vehlast_s0
+```
+
+### Checkpoints
+
+| File (in `pretrained/`) | Pre-training | Used by |
+|---|---|---|
+| `SDM_1K_k10_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs | E1, E2-check |
+| `SDM_1K_k10_ImageNet32_s0_ep50.ckpt` | full ImageNet32, 50 epochs | E2a, E2d |
+| `SDM_1K_k10_ImageNet32_s0_ep50_noveh.ckpt` | minus 73 vehicle classes, 50 epochs | E2b, E2d |
+| `SDM_1K_k10_ImageNet32_s0_ep50_randctrl.ckpt` | minus 73 random classes, 50 epochs | E2c |
+
+All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256 neuron addresses),
+`sdm_module.purkinje_layer.weight` (the 1000-class ImageNet output layer, replaced by a fresh
+10-way head in CL) and `neuron_activation_counters` (the GABA-switch counters, all past the switch).
+
 ---
 
 ## What this fork adds
@@ -143,13 +168,13 @@ scripts/pretrain_then_cl.sh ep50_randctrl 50 --data_subdir ImageNet32_randctrl  
 | `AGENTS.md` | Pointer to this file for coding agents |
 | `docs/LOGGING_SPEC.md` | Spec the logging implements (metrics, files, hard rules) |
 | `pretrain.py` | Pre-train SDMLP on ImageNet32 embeddings with the repo's own Lightning loop; `--data_subdir` selects a filtered copy of the embeddings (E2b/E2c) |
-| `run_logged.py` | One Split CIFAR-10 CL run with the repo's own loop plus the logging callback; `--load_path` (pretrained checkpoint), `--split_seed`, `--epochs_per_task`, `--no_log` (A/B check that logging does not change training) |
+| `run_logged.py` | One Split CIFAR-10 CL run with the repo's own loop plus the logging callback; `--load_path` (pretrained checkpoint), `--split_seed`, `--split_subdir` (custom task order), `--epochs_per_task`, `--no_log` (A/B check that logging does not change training) |
 | `sdm_logging/callback.py` | Lightning callback writing `runs/<run_id>/` (see below). Side-effect free: `torch.no_grad()`, separate RNG |
 | `sdm_logging/summarize.py` | Checks a run directory against the spec and prints per-task metrics |
 | `sdm_logging/usage.py`, `readout_test.py`, `analyze.py` | E1b analysis |
 | `heldout/make_heldout.py`, `heldout/classes.json`, `heldout/map_clsloc.txt` | E2 removal sets and filtered data |
 | `heldout/analyze_heldout.py`, `analysis/heldout_summary.json` | E2 per-class interference analysis and its output |
-| `scripts/short_cl.sh`, `scripts/pretrain_then_cl.sh` | E2 drivers (5 splits in parallel) |
+| `scripts/short_cl.sh`, `scripts/pretrain_then_cl.sh`, `scripts/vehlast_cl.sh`, `heldout/make_vehlast_split.sh` | E2 drivers |
 | `analysis/` | E1b outputs (`summary.json`, `readout.json`, `fig1-5`), plotting scripts in `analysis/plots/`, and the results page in `analysis/page/` |
 | `pretrained/SDM_1K_k10_ImageNet32_s0.ckpt`, `pretrained/*.log` | E1 pre-trained checkpoint (Lightning format, includes GABA counters) and pre-training logs |
 | `pretrained/SDM_1K_k10_ImageNet32_s0_ep50{,_noveh,_randctrl}.ckpt` | E2a/b/c 50-epoch checkpoints |

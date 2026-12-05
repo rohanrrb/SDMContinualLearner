@@ -39,10 +39,17 @@ ap.add_argument("--opt", default="SGD")
 ap.add_argument("--run_id", default=None)
 ap.add_argument("--no_log", action="store_true", help="train without the logging callback (for A/B checks)")
 ap.add_argument("--save_final_weights", default=None)
+ap.add_argument("--split_subdir", default=None,
+                help="custom task order: folder under data/splits/ConvMixerEmbeddings/ with split_{train,test}_{0-4}.pt (e.g. CIFAR10_VehLast)")
 args = ap.parse_args()
 
 dataset = DataSet.SPLIT_Cached_ConvMixer_CIFAR10 if args.split_seed is None else \
     DataSet[f"SPLIT_Cached_ConvMixer_CIFAR10_RandSeed_{args.split_seed}"]
+
+if args.split_subdir is not None:
+    assert args.split_seed is None, "--split_subdir replaces --split_seed"
+    import py_scripts.dataset_params as _dp
+    _dp.cached_convmixer_imagenet32_cifar10_wtransforms_settings["split_path"] = f"ConvMixerEmbeddings/{args.split_subdir}/split_"
 
 extras = dict(
     num_workers=0,

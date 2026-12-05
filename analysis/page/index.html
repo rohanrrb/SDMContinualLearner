@@ -43,14 +43,6 @@ details{margin:6px 0}summary{cursor:pointer;color:var(--hi);min-height:32px;line
 .list{font-size:12px;color:var(--mut);columns:3 16em;column-gap:24px;max-width:none}
 code{color:var(--hi);overflow-wrap:anywhere}
 ul{padding-left:18px;max-width:80ch;margin:0 0 .9rem}li{margin:3px 0}li::marker{color:var(--mut)}
-.editbar{position:fixed;right:max(16px,2vw);bottom:16px;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;font-size:13px;z-index:5}
-.editbar[hidden]{display:none}
-.editbar button{font:inherit;color:var(--hi);background:transparent;border:1px solid var(--rule);border-radius:4px;min-height:36px;padding:0 14px;cursor:pointer}
-.editbar button:hover{border-color:var(--ink);color:#fff}
-.editbar button:focus-visible,[contenteditable]:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
-.editbar .st{color:var(--mut);font-size:12px}
-html.editing [contenteditable]{text-decoration:underline dashed var(--rule);text-underline-offset:5px;cursor:text}
-html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opacity:.55}
 @media(max-width:600px){body{font-size:13px}.wrap{padding:6vh 1rem 3rem}dl.nums{grid-template-columns:1fr}dl.nums dd{margin-bottom:6px}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3.5em}}
 </style></head><body>
 <div class="wrap">
@@ -73,6 +65,7 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 <tr><td>Epochs</td><td>300</td><td>2k/task</td></tr>
 <tr><td>Optimiser</td><td>SGD, momentum 0.9, lr 0.03</td><td>SGD, lr 0.05</td></tr>
 <tr><td>Splits</td><td>N/A</td><td>Ordinal + random 3, 15, 27, 97; seed 0</td></tr>
+<tr><td>Checkpoint</td><td colspan="2"><a href="https://github.com/rohanrrb/SDMContinualLearner/blob/plasticity-experiments/pretrained/SDM_1K_k10_ImageNet32_s0.ckpt"><code>SDM_1K_k10_ImageNet32_s0.ckpt</code></a></td></tr>
 </tbody></table></div>
 
 <h3>result</h3>
@@ -86,6 +79,7 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 
 <h3>loss</h3>
 <img src="fig0_loss_curves.png" alt="Pre-training loss falls from about 6.9 to 5.8 over 300 epochs. CL train loss resets to about 2.3 at each task switch; validation loss on all seen tasks rises after each switch.">
+
 
 <h3>accuracy on each task during cl (ordinal split)</h3>
 <img src="fig_tasks_full.png" alt="Each task's test accuracy through CL. Each new task rises to about 0.95. In task 5 (ship, truck), task 1 (airplane, automobile) falls from 0.83 to 0.37 while tasks 2 and 3 rise slightly.">
@@ -111,9 +105,10 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 <thead><tr><th></th><th>pre-training</th><th>cl</th></tr></thead>
 <tbody>
 <tr><td>Epochs</td><td>50 (originally 300)</td><td>200/task (originally 2k)</td></tr>
+<tr><td>Checkpoint</td><td colspan="2"><a href="https://github.com/rohanrrb/SDMContinualLearner/blob/plasticity-experiments/pretrained/SDM_1K_k10_ImageNet32_s0_ep50.ckpt"><code>SDM_1K_k10_ImageNet32_s0_ep50.ckpt</code></a></td></tr>
 <tr><td>Everything else</td><td colspan="2">same</td></tr>
 </tbody></table></div>
-<p>Shortening CL alone, starting from section 1's 300-epoch pre-trained model:</p>
+<p>Shortening CL alone, starting from section 1's 300-epoch checkpoint (<a href="https://github.com/rohanrrb/SDMContinualLearner/blob/plasticity-experiments/pretrained/SDM_1K_k10_ImageNet32_s0.ckpt"><code>SDM_1K_k10_ImageNet32_s0.ckpt</code></a>):</p>
 <dl class="nums">
 <dt>200 epochs/task final acc (5 splits)</dt><dd>0.682 ± 0.024</dd>
 <dt>2k epochs/task final acc (5 splits)</dt><dd>0.621 ± 0.020</dd>
@@ -127,6 +122,7 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 
 <h3>2b · incomplete training: no vehicles in pre-training</h3>
 <p>As 2a, but we leave out the vehicle classes in pre-training (airplane, automobile, ship and truck): 73 ImageNet32 classes, 7.4% of images.</p>
+<p>Checkpoint: <a href="https://github.com/rohanrrb/SDMContinualLearner/blob/plasticity-experiments/pretrained/SDM_1K_k10_ImageNet32_s0_ep50_noveh.ckpt"><code>SDM_1K_k10_ImageNet32_s0_ep50_noveh.ckpt</code></a></p>
 <p>Nearest pre-training class to each vehicle class, as cosine similarity of mean embeddings (other CIFAR-10 classes are unchanged):</p>
 <div class="rows" id="cov"></div>
 <details><summary>the 73 removed vehicle classes</summary>
@@ -137,34 +133,30 @@ html.editing #splits,html.editing #cov,html.editing #veh,html.editing #ctl{opaci
 </dl>
 
 <h3>2c · control: random classes removed from pre-training</h3>
-<p>As 2b, but removing 73 random ImageNet32 classes unrelated to CIFAR-10 instead, to separate "missing vehicles" from "less data". Every CIFAR-10 class keeps its nearest pre-training class.</p>
+<p>To separate "missing vehicles" from "less data", we also removed 73 random ImageNet32 classes unrelated to CIFAR-10 instead; the results matched 2a on every measure, so it is left out below.</p>
+<p>Checkpoint: <a href="https://github.com/rohanrrb/SDMContinualLearner/blob/plasticity-experiments/pretrained/SDM_1K_k10_ImageNet32_s0_ep50_randctrl.ckpt"><code>SDM_1K_k10_ImageNet32_s0_ep50_randctrl.ckpt</code></a></p>
 <details><summary>the 73 removed control classes</summary>
 <p class="list" id="ctl"></p>
 </details>
-<dl class="nums">
-<dt>final acc (5 splits)</dt><dd>0.690 ± 0.018</dd>
-</dl>
 
-<h3>results: 2a vs 2b vs 2c</h3>
+<h3>results: 2a vs 2b</h3>
 <p>Accuracy on each task during CL, ordinal split (vehicle tasks shaded):</p>
-<img src="fig_tasks_e2.png" alt="Three panels (full pre-training, no vehicles, control), each showing per-task test accuracy through 1000 CL epochs. All three look alike. During task 5 (ship, truck), task 1 (airplane, automobile) drops by 0.39 without vehicle pre-training, versus 0.34 in both full and control.">
-<dl class="nums">
-<dt>task 1 (airplane, automobile) drop during task 5 (ship, truck), full / no vehicles / control</dt><dd>0.34 / 0.39 / 0.34</dd>
-<dt>tasks 2–4 change during task 5, all arms</dt><dd>−0.01 to +0.05</dd>
-</dl>
-<p>Across all 5 splits (drop = a class's accuracy before the task minus after it, averaged over earlier classes):</p>
-<img src="fig_heldout_splits.png" alt="Five panels comparing full, no-vehicles and control over 5 splits. Without vehicle pre-training: vehicle tasks reach 0.64 after 10 epochs vs 0.72 and 0.73; old vehicle classes drop 0.21 during a vehicle task vs 0.17 and 0.16; old non-vehicle classes drop 0.10 in all arms; final vehicle-class acc 0.71 vs 0.77 and 0.77; final other-class acc 0.63 to 0.64 in all arms.">
-<dl class="nums">
-<dt>splits where no vehicles is worse than control: final vehicle-class acc</dt><dd>5/5 (mean −0.056)</dd>
-<dt>splits where no vehicles is worse than control: drop of old vehicle classes</dt><dd>5/5 (mean +0.045)</dd>
-<dt>splits where no vehicles is worse than control: vehicle-task acc after 10 epochs</dt><dd>5/5 (mean −0.089)</dd>
-<dt>drop of old non-vehicle classes during a vehicle task, no vehicles − control</dt><dd>−0.001 (2/5 splits worse)</dd>
-<dt>vehicle classes' acc at the end of their own task, all arms</dt><dd>0.96</dd>
-</dl>
-<p>Without vehicle pre-training, SDMLP still learns vehicles fully, but more slowly, and new vehicle tasks overwrite earlier vehicle classes more. Non-vehicle classes are not affected. The extra forgetting stays among the classes pre-training did not cover.</p>
+<img src="fig_tasks_e2.png" alt="Two panels (full pre-training, no vehicles), each showing per-task test accuracy through 1000 CL epochs. They look alike. During task 5 (ship, truck), task 1 (airplane, automobile) ends at 0.49 without vehicle pre-training, versus 0.51 with it.">
+<p>Across all 5 splits:</p>
+<img src="fig_heldout.png" alt="Two bar charts, mean over 5 splits. Left: when a vehicle task is learned, earlier vehicle classes lose 0.17 (full) vs 0.21 (no vehicles); earlier other classes lose 0.10 in both. Right: final accuracy of vehicle classes 0.77 vs 0.71; other classes 0.63 vs 0.64.">
+<p>Without vehicles in pre-training, SDMLP still learns vehicles, but more slowly, and later vehicle tasks overwrite earlier vehicle classes more. Other classes are unaffected.</p>
+
+<h3>why the effect is small</h3>
+<p>Nearest-neuron similarity: cosine between a CIFAR test image's embedding and its best-matching neuron after 50-epoch pre-training, averaged per class.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>airplane</th><th>automobile</th><th>ship</th><th>truck</th><th>frog (lowest other)</th><th>dog (highest)</th></tr></thead>
+<tbody>
+<tr><td>full pre-training</td><td>0.616</td><td>0.651</td><td>0.603</td><td>0.620</td><td>0.575</td><td>0.674</td></tr>
+<tr><td>no vehicles</td><td>0.602</td><td><b>0.556</b></td><td>0.580</td><td><b>0.562</b></td><td>0.577</td><td>0.676</td></tr>
+</tbody></table></div>
+<p>Removing vehicles leaves a hole, but a shallow one: uncovered automobiles and trucks are about as well covered as frogs normally are. The frozen ConvMixer encoder was trained on all of ImageNet, so CIFAR vehicles are never far from a neuron.</p>
 </section>
 </div>
-<div class="editbar" id="editbar" hidden><span class="st" id="edst"></span><button type="button" id="edcancel" hidden>Cancel</button><button type="button" id="edbtn">Edit</button></div>
 <script>{
 const splits=[['Ordinal',.6446],['Random 3',.6016],['Random 15',.6069],['Random 27',.6412],['Random 97',.6127]];
 const lo=.5,hi=.7,pct=v=>((v-lo)/(hi-lo)*100).toFixed(1);
@@ -178,46 +170,5 @@ const veh="schooner airliner warplane airship balloon space_shuttle fireboat gon
 const ctl="jaguar black-footed_ferret tiger guinea_pig Scotch_terrier Boston_bull Greater_Swiss_Mountain_dog Arctic_fox redbone wallaby ant starfish grand_piano shopping_cart crib table_lamp rocking_chair entertainment_center maraca electric_guitar flute valley junco goose loggerhead whiptail alligator_lizard eft bullfrog digital_clock radio_telescope cannon web_site hook potter's_wheel hard_disc buckle tripod harvestman fiddler_crab ladybug patio church bookshop bannister honeycomb plate_rack broccoli cauliflower handkerchief running_shoe tub kimono golf_ball bonnet bow_tie eggnog chain wine_bottle abaya lipstick rugby_ball envelope academic_gown barrel cowboy_boot maze horizontal_bar volleyball bib ballplayer velvet rubber_eraser";
 document.getElementById('veh').textContent=veh.split(' ').join(' · ');
 document.getElementById('ctl').textContent=ctl.split(' ').join(' · ');
-}</script>
-<script>{
-/* In-place editing: text edits are written into the page source and published as a new version.
-   Charts drawn from the arrays above are data, not editable here (dimmed while editing). */
-const ED='h1,.lede,h2,h3,p,li,summary,th,td,dt,dd', DYN='#splits,#cov,#veh,#ctl';
-const bar=document.getElementById('editbar'),btn=document.getElementById('edbtn'),cancel=document.getElementById('edcancel'),st=document.getElementById('edst');
-let art=null,editing=false,saved=null;
-const targets=()=>[...document.querySelectorAll(ED)].filter(e=>!e.closest(DYN)&&!e.closest('.editbar')&&!e.parentElement.closest(ED));
-function setEditing(on){
-  editing=on;document.documentElement.classList.toggle('editing',on);
-  for(const e of targets()){if(on)e.setAttribute('contenteditable','true');else e.removeAttribute('contenteditable')}
-  btn.textContent=on?'Save':'Edit';cancel.hidden=!on;
-}
-document.addEventListener('paste',ev=>{if(!editing||!ev.target.closest('[contenteditable]'))return;ev.preventDefault();
-  const t=(ev.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
-function cleanDoc(){
-  const c=document.documentElement.cloneNode(true);
-  c.classList.remove('editing');if(!c.getAttribute('class'))c.removeAttribute('class');
-  c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
-  c.querySelectorAll(DYN).forEach(e=>e.innerHTML='');
-  /* drop anything the viewer injected into <head> before our own <meta charset> */
-  const head=c.querySelector('head');let n=head&&head.firstChild;
-  while(n&&!(n.nodeType===1&&n.tagName==='META'&&n.hasAttribute('charset'))){const nx=n.nextSibling;n.remove();n=nx}
-  c.querySelectorAll('artifact-sync,artifact-local').forEach(e=>e.replaceWith(...e.childNodes));
-  c.querySelector('#edbtn').removeAttribute('disabled');
-  c.querySelector('#editbar').setAttribute('hidden','');c.querySelector('#edbtn').textContent='Edit';c.querySelector('#edcancel').setAttribute('hidden','');c.querySelector('#edst').textContent='';
-  return '<!DOCTYPE html>\n'+c.outerHTML;
-}
-btn.addEventListener('click',async()=>{
-  if(!editing){saved=targets().map(e=>[e,e.innerHTML]);st.textContent='Editing';setEditing(true);return}
-  btn.disabled=true;st.textContent='Saving…';
-  const html=cleanDoc();setEditing(false);
-  try{await art.publish(html);st.textContent='Saved'}
-  catch(err){const m=String(err&&(err.code||err.message||err));
-    st.textContent=/conflict/i.test(m)?'Someone saved first; reloading':/not_writer|not_granted/i.test(m)?'Read-only for you':'Save failed: '+m.slice(0,60);
-    if(/not_writer|not_granted/i.test(m))bar.hidden=true}
-  finally{btn.disabled=false}
-});
-cancel.addEventListener('click',()=>{if(saved)for(const[e,h]of saved)e.innerHTML=h;setEditing(false);st.textContent=''});
-document.addEventListener('keydown',ev=>{if(editing&&(ev.metaKey||ev.ctrlKey)&&ev.key==='s'){ev.preventDefault();btn.click()}if(editing&&ev.key==='Escape')cancel.click()});
-try{const u=window.claude&&window.claude.use&&window.claude.use('artifact');if(u)u.then(a=>{if(a){art=a;bar.hidden=false}}).catch(()=>{})}catch(e){}
 }</script>
 </body></html>
