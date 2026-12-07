@@ -35,11 +35,12 @@ noted.
    for ~1,350 of task 1's 2,000 epochs (k=10) or past the end of task 1 (k=1), and collapse grows
    over training (0.84 → 0.94). The paper's App. E.2 says s = 5M switches "at epoch ∼50" and is
    fully Top-K "by epoch ∼100"; in our 1k runs it takes ~1,300+ epochs.
-3. **Old classes lose coverage, and that tracks accuracy.** Across the no-pretrain k=10 runs,
-   end-of-training coverage of seen classes orders the accuracies: homeostatic 0.50 (0.42), s = 5M
-   0.54 (0.29), SDMLP 0.64 (0.55), neurogenesis 0.70 (0.59). Maturation (0.60, 0.58) is the
-   exception: it keeps old classes' *readout* intact by keeping old neurons from firing for new
-   inputs, without keeping them close to old inputs.
+3. **Old classes lose coverage in the worst runs.** End-of-training coverage of seen classes is
+   lowest for the two worst no-pretrain k=10 runs (homeostatic 0.50, acc. 0.42; s = 5M 0.54,
+   acc. 0.29) and highest among SDMLP-readout runs for neurogenesis (0.70, acc. 0.59). It is not a
+   strict ranking. Maturation (0.60, acc. 0.58) helps by keeping old neurons from firing for new
+   inputs, not by keeping them close to old inputs. Fly-style output has the highest coverage
+   (0.75, acc. 0.50) but fails in the readout.
 4. **Dead neurons are not the bottleneck.** The homeostatic threshold eliminated idle neurons
    (1 of 1000) and was the worst method; SDMLP with 29 idle neurons and k=1 with 135 idle neurons
    do better. Idle neurons act as a protected reserve, not a waste.
