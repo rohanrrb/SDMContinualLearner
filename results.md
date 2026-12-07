@@ -35,7 +35,7 @@ Each changes one thing relative to No-pretrain 1k k=10 (s = 500k). See `EXPERIME
 | Method | No-pretrain k=10 | vs SDMLP |
 |---|---|---|
 | SDMLP (baseline) | 0.545 ± 0.060 | |
-| Maturation threshold (E4a) | queued / running |  |
+| Maturation threshold (E4a) | 0.584 ± 0.052 | +0.039 |
 | Homeostatic threshold (E4b) | queued / running |  |
 | Fly-style output learning (E4c) | queued / running |  |
 | Neurogenesis (E4d) | queued / running |  |
@@ -49,3 +49,4 @@ Each changes one thing relative to No-pretrain 1k k=10 (s = 500k). See `EXPERIME
 | No-pretrain 1k k=1 | 500k | 0.678 | 0.745 | 0.696 | 0.717 | 0.694 |
 | No-pretrain 1k k=1 | 5M | 0.617 | 0.471 | 0.474 | 0.666 | 0.570 |
 | No-pretrain 1k k=10 | 5M | 0.284 | 0.267 | 0.258 | 0.356 | 0.304 |
+| Maturation threshold (E4a) | 500k | 0.655 | 0.599 | 0.518 | 0.598 | 0.552 |
