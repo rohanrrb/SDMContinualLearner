@@ -49,11 +49,11 @@ EXTRA = [
     ("No-pretrain 1k k=1, s=5M", "e3b_nopre_k1_s5M", "running", "0.56 (Table 4)"),
     ("No-pretrain 1k k=10, s=5M", "e3a_nopre_k10_s5M", "running", "– (not run)"),
 ]
-METHODS = [  # E4: one change each vs No-pretrain 1k k=10 (s=500k)
-    ("Maturation threshold (E4a)", "e4a_matur_k10"),
-    ("Homeostatic threshold (E4b)", "e4b_homeo_k10"),
-    ("Fly-style output learning (E4c)", "e4c_flyout_k10"),
-    ("Neurogenesis (E4d)", "e4d_neurogen_k10"),
+METHODS = [  # E4: one change each vs the No-pretrain grid cells (s=500k); k=1 prefix None = not run
+    ("Maturation threshold (E4a)", "e4a_matur_k10", "e4a_matur_k1"),
+    ("Homeostatic threshold (E4b)", "e4b_homeo_k10", None),
+    ("Fly-style output learning (E4c)", "e4c_flyout_k10", None),
+    ("Neurogenesis (E4d)", "e4d_neurogen_k10", None),
 ]
 IID = [("No-pretrain iid 1k k=10 (all classes at once)", "e3_iid_k10_s5M"),
        ("No-pretrain iid 1k k=1 (all classes at once)", "e3_iid_k1_s5M")]
@@ -81,19 +81,25 @@ for lab, _, status, paper in GRID + EXTRA:
 for lab, rid in IID:
     v = iid_result(rid)
     out.append(f"| {lab} | 5M | {'running' if v is None else f'{v:.3f} (single run)'} | {IID_PAPER} |")
-out += ["", "## New methods (No-pretrain row, k=10)", "",
-        "Each changes one thing relative to No-pretrain 1k k=10 (s = 500k). See `EXPERIMENTS.md`, E4.", "",
-        "| Method | No-pretrain k=10 | vs SDMLP |", "|---|---|---|",
-        f"| SDMLP (baseline) | {g['No-pretrain 1k k=10']} | |"]
-base = r["No-pretrain 1k k=10"]
-for lab, pre in METHODS:
+out += ["", "## New methods (No-pretrain row)", "",
+        "Each changes one thing relative to the SDMLP No-pretrain grid cells (s = 500k). See `EXPERIMENTS.md`, E4.", "",
+        "| Method | No-pretrain k=10 | vs SDMLP | No-pretrain k=1 | vs SDMLP |", "|---|---|---|---|---|",
+        f"| SDMLP (baseline) | {g['No-pretrain 1k k=10']} | | {g['No-pretrain 1k k=1']} | |"]
+def cell(pre, base):
+    if pre is None:
+        return None, "not run", ""
     v = cl_result(pre)
-    r[lab] = v
     diff = "" if (v is None or base is None) else f"{st.mean(v) - st.mean(base):+.3f}"
-    out.append(f"| {lab} | {fmt(v, 'queued / running')} | {diff} |")
+    return v, fmt(v, "queued / running"), diff
+for lab, pre10, pre1 in METHODS:
+    v10, f10, d10 = cell(pre10, r["No-pretrain 1k k=10"])
+    v1, f1, d1 = cell(pre1, r["No-pretrain 1k k=1"])
+    r[lab] = v10
+    r[lab + " k=1"] = v1
+    out.append(f"| {lab} | {f10} | {d10} | {f1} | {d1} |")
 out += ["", "## Per split", "", "| Run | s | " + " | ".join(SPLIT_NAMES) + " |", "|---" * 7 + "|"]
-for lab in [x[0] for x in GRID + EXTRA] + [x[0] for x in METHODS]:
-    if r[lab] is not None:
+for lab in [x[0] for x in GRID + EXTRA] + [x[0] for x in METHODS] + [x[0] + " k=1" for x in METHODS]:
+    if r.get(lab) is not None:
         sval = "5M" if "s=5M" in lab else "500k"
         out.append(f"| {lab.replace(', s=5M', '')} | {sval} | " + " | ".join(f"{x:.3f}" for x in r[lab]) + " |")
 open("results.md", "w").write("\n".join(out) + "\n")

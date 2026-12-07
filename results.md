@@ -28,17 +28,17 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 | No-pretrain iid 1k k=10 (all classes at once) | 5M | 0.853 (single run) | closest: Oracle 1K 0.93 (Tables 4, 5; trained on full CIFAR-10, listed with k = NA, so likely not the same top-k model) |
 | No-pretrain iid 1k k=1 (all classes at once) | 5M | 0.849 (single run) | closest: Oracle 1K 0.93 (Tables 4, 5; trained on full CIFAR-10, listed with k = NA, so likely not the same top-k model) |
 
-## New methods (No-pretrain row, k=10)
+## New methods (No-pretrain row)
 
-Each changes one thing relative to No-pretrain 1k k=10 (s = 500k). See `EXPERIMENTS.md`, E4.
+Each changes one thing relative to the SDMLP No-pretrain grid cells (s = 500k). See `EXPERIMENTS.md`, E4.
 
-| Method | No-pretrain k=10 | vs SDMLP |
-|---|---|---|
-| SDMLP (baseline) | 0.545 ± 0.060 | |
-| Maturation threshold (E4a) | 0.584 ± 0.052 | +0.039 |
-| Homeostatic threshold (E4b) | 0.421 ± 0.121 | -0.124 |
-| Fly-style output learning (E4c) | queued / running |  |
-| Neurogenesis (E4d) | queued / running |  |
+| Method | No-pretrain k=10 | vs SDMLP | No-pretrain k=1 | vs SDMLP |
+|---|---|---|---|---|
+| SDMLP (baseline) | 0.545 ± 0.060 | | 0.706 ± 0.026 | |
+| Maturation threshold (E4a) | 0.584 ± 0.052 | +0.039 | queued / running |  |
+| Homeostatic threshold (E4b) | 0.421 ± 0.121 | -0.124 | not run |  |
+| Fly-style output learning (E4c) | 0.497 ± 0.061 | -0.048 | not run |  |
+| Neurogenesis (E4d) | queued / running |  | not run |  |
 
 ## Per split
 
@@ -51,3 +51,4 @@ Each changes one thing relative to No-pretrain 1k k=10 (s = 500k). See `EXPERIME
 | No-pretrain 1k k=10 | 5M | 0.284 | 0.267 | 0.258 | 0.356 | 0.304 |
 | Maturation threshold (E4a) | 500k | 0.655 | 0.599 | 0.518 | 0.598 | 0.552 |
 | Homeostatic threshold (E4b) | 500k | 0.575 | 0.319 | 0.378 | 0.523 | 0.310 |
+| Fly-style output learning (E4c) | 500k | 0.513 | 0.407 | 0.470 | 0.537 | 0.560 |
