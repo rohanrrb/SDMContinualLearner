@@ -38,7 +38,7 @@ Each changes one thing relative to the SDMLP No-pretrain grid cells (s = 500k). 
 | Maturation threshold (E4a) | 0.584 ± 0.052 | +0.039 | queued / running |  |
 | Homeostatic threshold (E4b) | 0.421 ± 0.121 | -0.124 | not run |  |
 | Fly-style output learning (E4c) | 0.497 ± 0.061 | -0.048 | not run |  |
-| Neurogenesis (E4d) | queued / running |  | not run |  |
+| Neurogenesis (E4d) | 0.594 ± 0.041 | +0.049 | not run |  |
 
 ## Per split
 
@@ -52,3 +52,4 @@ Each changes one thing relative to the SDMLP No-pretrain grid cells (s = 500k). 
 | Maturation threshold (E4a) | 500k | 0.655 | 0.599 | 0.518 | 0.598 | 0.552 |
 | Homeostatic threshold (E4b) | 500k | 0.575 | 0.319 | 0.378 | 0.523 | 0.310 |
 | Fly-style output learning (E4c) | 500k | 0.513 | 0.407 | 0.470 | 0.537 | 0.560 |
+| Neurogenesis (E4d) | 500k | 0.620 | 0.587 | 0.564 | 0.649 | 0.550 |
