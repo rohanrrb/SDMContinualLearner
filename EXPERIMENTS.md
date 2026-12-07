@@ -220,6 +220,27 @@ All s=5M and iid runs (17 jobs, together with No-pretrain 1k k=10 (E3c)):
 scripts/e3_launch.sh     # all 17 jobs in parallel, OMP_NUM_THREADS=1 (faster than default threading); ~1.5 h on a 15-core Mac
 ```
 
+## New methods, No-pretrain row (E4, started 2026-12-06 overnight)
+
+Each changes one thing relative to No-pretrain 1k k=10 (E3c: no pre-training, k = 10, s = 500k,
+2,000 epochs per task, 5 splits; baseline 0.545). Only the No-pretrain row of the evaluation grid
+is run tonight (no pre-training allowed); the Pretrain row needs a 4 h pre-training per method.
+Code: `run_variant.py` (patches Top-K and the logger at runtime; upstream files untouched).
+Queue: `scripts/e4_queue.sh` reads `scripts/e4_queue.txt`, one experiment (5 jobs) at a time.
+
+| ID | Method | Change | Motivation | Run ids |
+|---|---|---|---|---|
+| E4a | Maturation threshold | per-neuron threshold θ_i = 0.05 · u/(u + 10⁶), u = activations after the neuron's GABA switch; only rises | Tonight: 80–380 neurons are silent on the last task, yet later tasks recruit few new neurons and overwrite the previous task. Biology: excitability falls as neurons mature. | `e4a_matur_k10[_splitS]` |
+| E4b | Homeostatic threshold | θ_i += 10⁻⁴ · (firing rate − k/N) per step after the switch, clipped to ±0.1 | Lifetime vs population sparsity (Bricken et al. 2023, noise paper); intrinsic homeostatic plasticity. Contrast to E4a: it can also re-excite silent old-task neurons. | `e4b_homeo_k10[_splitS]` |
+| E4c | Fly-style output learning | loss gradient reaches only the target-class logit; active neurons' weights to wrong classes are never decremented | E1b: most forgetting is in the output layer (refit 0.74 vs 0.53). FlyModel (Shen et al. 2021): decrementing wrong classes lets recent classes hijack shared neurons; dopamine acts per compartment. | `e4c_flyout_k10[_splitS]` |
+| E4d | Neurogenesis | 400 neurons at the start, +50 every 700 epochs (fixed schedule, not task-aligned); unborn neurons are silent and frozen; each newborn starts excitatory and goes through its own GABA switch | Tonight: with a long dense phase (s = 5M) all neurons collapse onto task 1 (0.29). The GABA switch comes from a model of adult neurogenesis (Gozel & Gerstner 2021). | `e4d_neurogen_k10[_splitS]` |
+| E4e | Kanerva read/write asymmetry | no training: evaluate final checkpoints with a larger k at read time than at write time | Kanerva (1993): with noisy or clustered data, store within a small radius and retrieve within a larger one. | analysis only: `analysis/kanerva_readk.py` |
+
+E4e first look (k_read = k_write reproduces the logged results exactly; k_read chosen on the test
+set, so treat as an upper bound): Pretrain k=10 0.621 → 0.668 (k_read 200); No-pretrain k=10
+s=500k 0.545 → 0.583; No-pretrain k=10 s=5M 0.294 → 0.447; No-pretrain k=1 s=5M 0.560 → 0.583
+(k_read 20; larger k_read hurts).
+
 ## Earlier experiments
 
 ### E1b. Plasticity analysis of the E1 runs ("step 2")
@@ -348,6 +369,8 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | `run_iid.py` | E3 capacity control: from-scratch SDMLP trained jointly on all 10 CIFAR-10 classes; per-epoch accuracy, dead neurons (train/test), GABA progress → `runs/<run_id>/iid_metrics.jsonl` |
 | `scripts/e3_launch.sh` | Driver for No-pretrain 1k k=10 (E3c), the s=5M runs (E3a/b) and the iid controls |
 | `scripts/e3de_launch.sh` | Driver for Pretrain 1k k=1 (E3d) and No-pretrain 1k k=1 (E3e); waits for the E3 batch to finish |
+| `run_variant.py`, `scripts/e4_queue.sh`, `scripts/e4_queue.txt` | E4 method variants (maturation, homeostatic, flyout, neurogenesis) and their queue |
+| `analysis/kanerva_readk.py` | E4e: accuracy of final checkpoints when reading with a different k |
 | `analysis/` | E1b outputs (`summary.json`, `readout.json`, `fig1-5`), plotting scripts in `analysis/plots/`, and the results page in `analysis/page/` |
 | `pretrained/SDM_1K_k10_ImageNet32_s0.ckpt`, `pretrained/*.log` | E1 pre-trained checkpoint (Lightning format, includes GABA counters) and pre-training logs |
 | `pretrained/SDM_1K_k10_ImageNet32_s0_ep50{,_noveh,_randctrl}.ckpt` | E2a/b/c 50-epoch checkpoints |

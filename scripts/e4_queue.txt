@@ -1,0 +1,5 @@
+# <run_prefix> <script> <args>  (all: no pre-training, k=10, s=500k = the No-pretrain 1k k=10 grid cell)
+e4a_matur_k10 run_variant.py --variant maturation --seed 0 --k 10 --gaba_T 500000
+e4b_homeo_k10 run_variant.py --variant homeostatic --seed 0 --k 10 --gaba_T 500000
+e4c_flyout_k10 run_variant.py --variant flyout --seed 0 --k 10 --gaba_T 500000
+e4d_neurogen_k10 run_variant.py --variant neurogenesis --n0 400 --cohort 50 --every 700 --seed 0 --k 10 --gaba_T 500000
