@@ -30,13 +30,13 @@ Short IDs (E1, E3a, ...) are kept in brackets because run ids and earlier notes 
 | **Evaluation grid** (run for every method) | | | | | | | |
 | Pretrain 1k k=10 | E1 | ImageNet32, 300 ep | 10 | 500k | 2,000 | done, 0.621 | `main_pretrained_sdm1k_k10_s0[_splitS]` |
 | Pretrain 1k k=1 | E3d | ImageNet32, 300 ep | 1 | 500k | 2,000 | queued | `e3d_pre_k1[_splitS]` |
-| No-pretrain 1k k=10 | E3c | none | 10 | 500k | 2,000 | running | `e3c_nopre_k10_s500k[_splitS]` |
+| No-pretrain 1k k=10 | E3c | none | 10 | 500k | 2,000 | done, 0.545 | `e3c_nopre_k10_s500k[_splitS]` |
 | No-pretrain 1k k=1 | E3e | none | 1 | 500k | 2,000 | queued | `e3e_nopre_k1_s500k[_splitS]` |
 | **Also running tonight** | | | | | | | |
-| No-pretrain 1k k=10, s=5M (paper setting) | E3a | none | 10 | 5M | 2,000 | running | `e3a_nopre_k10_s5M[_splitS]` |
-| No-pretrain 1k k=1, s=5M (paper Table 4) | E3b | none | 1 | 5M | 2,000 | running | `e3b_nopre_k1_s5M[_splitS]` |
-| No-pretrain iid 1k k=10 (no tasks) | E3-iid10 | none | 10 | 5M | 2,000 epochs, all classes jointly | running | `e3_iid_k10_s5M` |
-| No-pretrain iid 1k k=1 (no tasks) | E3-iid1 | none | 1 | 5M | 2,000 epochs, all classes jointly | running | `e3_iid_k1_s5M` |
+| No-pretrain 1k k=10, s=5M (paper setting) | E3a | none | 10 | 5M | 2,000 | done, 0.294 | `e3a_nopre_k10_s5M[_splitS]` |
+| No-pretrain 1k k=1, s=5M (paper Table 4) | E3b | none | 1 | 5M | 2,000 | done, 0.560 | `e3b_nopre_k1_s5M[_splitS]` |
+| No-pretrain iid 1k k=10 (no tasks) | E3-iid10 | none | 10 | 5M | 2,000 epochs, all classes jointly | done, 0.853 | `e3_iid_k10_s5M` |
+| No-pretrain iid 1k k=1 (no tasks) | E3-iid1 | none | 1 | 5M | 2,000 epochs, all classes jointly | done, 0.849 | `e3_iid_k1_s5M` |
 
 Tonight's runs (2026-12-06), plus the finished Pretrain 1k k=10 run that completes the evaluation grid.
 Accuracy = final 10-class accuracy, mean over 5 splits. Earlier experiments (E1b, E2) are listed
@@ -77,7 +77,7 @@ Moving along a row changes only k; moving down a column changes only pre-trainin
 
 | Method | Pretrain k=10 | Pretrain k=1 | No-pretrain k=10 | No-pretrain k=1 |
 |---|---|---|---|---|
-| SDMLP (baseline) | 0.621 ± 0.020 | pending | pending | pending |
+| SDMLP (baseline) | 0.621 ± 0.020 | pending | 0.545 ± 0.060 | pending |
 
 ### Pretrain 1k k=10 (E1): reproduction of the paper's 1k-neuron result
 
@@ -132,13 +132,14 @@ checkpoint, since E1's was pre-trained with k = 10.
 `--k 1` must be passed to `run_logged.py`: command-line settings override the checkpoint's, and
 the default is k = 10. Driver: `scripts/e3de_launch.sh`. Results: pending.
 
-### No-pretrain 1k k=10 (E3c) (running, started 2026-12-06)
+### No-pretrain 1k k=10 (E3c) (done 2026-12-06)
 
 Identical to Pretrain 1k k=10 (E1) except the SDMLP starts from random weights: GABA counters
 start at 0 and the switch to top-k happens during task 1. s = 500k is the value E1's
 pre-training used. Shared setup, motivation and diagnostics for all no-pretrain runs:
 [Why the no-pretrain runs](#why-the-no-pretrain-runs-e3). Driver: `scripts/e3_launch.sh`.
-Results: pending.
+
+**Result:** 0.545 ± 0.060 (ordinal 0.614, s3 0.569, s15 0.457, s27 0.567, s97 0.520).
 
 ### No-pretrain 1k k=1 (E3e) (queued, 2026-12-06)
 
@@ -189,23 +190,28 @@ mechanisms such as a fixed activation threshold or homeostatic per-neuron thresh
 
 ## Also running tonight
 
-### No-pretrain 1k k=10, s=5M: paper setting (E3a) (running, started 2026-12-06)
+### No-pretrain 1k k=10, s=5M: paper setting (E3a) (done 2026-12-06)
 
 Same as No-pretrain 1k k=10 (E3c) except s = 5M, the paper's no-pretrain value, so the switch to
 top-k happens later. Setup: [Why the no-pretrain runs](#why-the-no-pretrain-runs-e3).
-Run ids `e3a_nopre_k10_s5M[_splitS]`. Results: pending.
+Run ids `e3a_nopre_k10_s5M[_splitS]`.
 
-### No-pretrain 1k k=1, s=5M: paper Table 4 (E3b) (running, started 2026-12-06)
+**Result:** 0.294 ± 0.039 (ordinal 0.284, s3 0.267, s15 0.258, s27 0.356, s97 0.304).
+
+### No-pretrain 1k k=1, s=5M: paper Table 4 (E3b) (done 2026-12-06)
 
 Same as No-pretrain 1k k=10, s=5M (E3a) except k = 1. Reproduces the paper's Table 4 row
-(1K, k=1, 0.56). Run ids `e3b_nopre_k1_s5M[_splitS]`. Results: pending.
+(1K, k=1, 0.56). Run ids `e3b_nopre_k1_s5M[_splitS]`.
 
-### No-pretrain iid 1k k=10 / k=1: capacity control (E3-iid10, E3-iid1) (running, started 2026-12-06)
+**Result:** 0.560 ± 0.086 (ordinal 0.617, s3 0.471, s15 0.474, s27 0.666, s97 0.570): matches the paper's 0.56.
+
+### No-pretrain iid 1k k=10 / k=1: capacity control (E3-iid10, E3-iid1) (done 2026-12-06)
 
 Same network and settings as the s=5M runs, but trained on all 10 classes jointly (no tasks) for
 the same step budget (2,000 epochs × 50k images). Per-epoch accuracy, dead neurons and GABA
 progress go to `runs/<run_id>/iid_metrics.jsonl`. Run ids `e3_iid_k10_s5M`, `e3_iid_k1_s5M`.
-Results: pending.
+
+**Result:** final test accuracy 0.853 (k=10) and 0.849 (k=1), below the paper's 0.93 oracle.
 
 All s=5M and iid runs (17 jobs, together with No-pretrain 1k k=10 (E3c)):
 
@@ -327,6 +333,7 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | Path | What it is |
 |---|---|
 | `EXPERIMENTS.md` | This file |
+| `results.md`, `scripts/make_results.py` | Current results (generated from the run logs; rerun the script to refresh) |
 | `AGENTS.md` | Pointer to this file for coding agents |
 | `docs/LOGGING_SPEC.md` | Spec the logging implements (metrics, files, hard rules) |
 | `pretrain.py` | Pre-train SDMLP on ImageNet32 embeddings with the repo's own Lightning loop; `--data_subdir` selects a filtered copy of the embeddings (E2b/E2c) |
