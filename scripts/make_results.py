@@ -46,7 +46,7 @@ GRID = [  # label, run prefix, status if not finished
     ("No-pretrain 1k k=1", "e3e_nopre_k1_s500k", "running"),
 ]
 EXTRA = [
-    ("No-pretrain 1k k=10, s=5M (paper setting)", "e3a_nopre_k10_s5M", None),
+    ("No-pretrain 1k k=10, s=5M (paper's s; not run in the paper)", "e3a_nopre_k10_s5M", None),
     ("No-pretrain 1k k=1, s=5M (paper Table 4: 0.56)", "e3b_nopre_k1_s5M", None),
 ]
 IID = [("No-pretrain iid 1k k=10 (all classes at once)", "e3_iid_k10_s5M"),

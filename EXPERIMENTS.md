@@ -33,7 +33,7 @@ Short IDs (E1, E3a, ...) are kept in brackets because run ids and earlier notes 
 | No-pretrain 1k k=10 | E3c | none | 10 | 500k | 2,000 | done, 0.545 | `e3c_nopre_k10_s500k[_splitS]` |
 | No-pretrain 1k k=1 | E3e | none | 1 | 500k | 2,000 | queued | `e3e_nopre_k1_s500k[_splitS]` |
 | **Also running tonight** | | | | | | | |
-| No-pretrain 1k k=10, s=5M (paper setting) | E3a | none | 10 | 5M | 2,000 | done, 0.294 | `e3a_nopre_k10_s5M[_splitS]` |
+| No-pretrain 1k k=10, s=5M (paper's s; not run in the paper) | E3a | none | 10 | 5M | 2,000 | done, 0.294 | `e3a_nopre_k10_s5M[_splitS]` |
 | No-pretrain 1k k=1, s=5M (paper Table 4) | E3b | none | 1 | 5M | 2,000 | done, 0.560 | `e3b_nopre_k1_s5M[_splitS]` |
 | No-pretrain iid 1k k=10 (no tasks) | E3-iid10 | none | 10 | 5M | 2,000 epochs, all classes jointly | done, 0.853 | `e3_iid_k10_s5M` |
 | No-pretrain iid 1k k=1 (no tasks) | E3-iid1 | none | 1 | 5M | 2,000 epochs, all classes jointly | done, 0.849 | `e3_iid_k1_s5M` |
@@ -171,7 +171,7 @@ switch.
 | Epochs | 2,000 per task, 10,000 total (full schedule, comparable to the paper) |
 | Paper (Table 4) | 1K k=1: **0.56**; 1K EWC 0.52; 1K SDMLP+EWC 0.54; 10K k=10 0.77; oracle 0.93 |
 
-The paper's no-pretrain setting uses s = 5M (No-pretrain 1k k=10 / k=1, s=5M, below). The evaluation
+The paper's no-pretrain script uses s = 5M for all its runs (1K k=1 and 10K k=10; see the s=5M runs below). The evaluation
 grid uses s = 500k so that the only difference from the pretrain runs is pre-training itself.
 
 **Diagnostics**
@@ -190,10 +190,11 @@ mechanisms such as a fixed activation threshold or homeostatic per-neuron thresh
 
 ## Also running tonight
 
-### No-pretrain 1k k=10, s=5M: paper setting (E3a) (done 2026-12-06)
+### No-pretrain 1k k=10, s=5M: paper's s, not a paper run (E3a) (done 2026-12-06)
 
-Same as No-pretrain 1k k=10 (E3c) except s = 5M, the paper's no-pretrain value, so the switch to
-top-k happens later. Setup: [Why the no-pretrain runs](#why-the-no-pretrain-runs-e3).
+Same as No-pretrain 1k k=10 (E3c) except s = 5M, the paper's no-pretrain value. The paper's
+no-pretrain script runs 1K only with k = 1 (and 10K with k = 10), so there is no paper number for
+this configuration. Its docstring says s = 5M is "tuned to terminate within the first task". Setup: [Why the no-pretrain runs](#why-the-no-pretrain-runs-e3).
 Run ids `e3a_nopre_k10_s5M[_splitS]`.
 
 **Result:** 0.294 ± 0.039 (ordinal 0.284, s3 0.267, s15 0.258, s27 0.356, s97 0.304).

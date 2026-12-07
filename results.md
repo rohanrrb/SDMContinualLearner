@@ -17,7 +17,7 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 
 | Run | Accuracy |
 |---|---|
-| No-pretrain 1k k=10, s=5M (paper setting) | 0.294 ± 0.039 |
+| No-pretrain 1k k=10, s=5M (paper's s; not run in the paper) | 0.294 ± 0.039 |
 | No-pretrain 1k k=1, s=5M (paper Table 4: 0.56) | 0.560 ± 0.086 |
 | No-pretrain iid 1k k=10 (all classes at once) | 0.853 (single run) |
 | No-pretrain iid 1k k=1 (all classes at once) | 0.849 (single run) |
@@ -28,5 +28,5 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 |---|---|---|---|---|---|
 | Pretrain 1k k=10 | 0.645 | 0.602 | 0.607 | 0.641 | 0.613 |
 | No-pretrain 1k k=10 | 0.614 | 0.569 | 0.457 | 0.567 | 0.520 |
-| No-pretrain 1k k=10, s=5M (paper setting) | 0.284 | 0.267 | 0.258 | 0.356 | 0.304 |
+| No-pretrain 1k k=10, s=5M (paper's s; not run in the paper) | 0.284 | 0.267 | 0.258 | 0.356 | 0.304 |
 | No-pretrain 1k k=1, s=5M (paper Table 4: 0.56) | 0.617 | 0.471 | 0.474 | 0.666 | 0.570 |
