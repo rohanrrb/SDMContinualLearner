@@ -19,7 +19,7 @@ splits. No-pretrain row, s = 500k.
 | read with 10 × k after training (no retraining) | 0.578 | 0.730 |
 | maturation, read with 10 × k | 0.617 | **0.748** |
 
-For reference, Pretrain k=10 = 0.621. No-pretrain k=1 at s = 500k (0.706) beats it, and is at the
+For reference, Pretrain k=10 = 0.621 and Pretrain k=1 = 0.698 (paper 0.70). No-pretrain k=1 at s = 500k (0.706) beats it, and is at the
 paper's *pre-trained* k=1 number (0.70, Table 5).
 
 ## 1. When sparsity starts matters more than how sparse it is
@@ -87,8 +87,8 @@ version of what EWC and SI do with weights.
 
 ## 5. Write sparsely, read less sparsely
 
-Reading a trained network with more winners than it was trained with improves accuracy in 9 of
-10 configurations: +0.02–0.04 for the good models, +0.125 for the collapsed s = 5M one. Maturation
+Reading a trained network with more winners than it was trained with improves accuracy in 10 of
+11 configurations: +0.02–0.04 for the good models, +0.125 for the collapsed s = 5M one. Maturation
 k=1 read at k=10 gives 0.748, the best No-pretrain number of the night.
 
 This is what Kanerva predicts. The optimal activation probability (2MT)^(-1/3) holds for

@@ -12,7 +12,7 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 
 | | k=10 | k=1 |
 |---|---|---|
-| **Pretrain** | 0.621 ± 0.020 | running |
+| **Pretrain** | 0.621 ± 0.020 | 0.698 ± 0.032 |
 | **No-pretrain** | 0.545 ± 0.060 | 0.706 ± 0.026 |
 
 ## All runs vs the paper
@@ -20,7 +20,7 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 | Run | s | Ours | Paper |
 |---|---|---|---|
 | Pretrain 1k k=10 | 500k | 0.621 ± 0.020 | 0.63 (Table 5) |
-| Pretrain 1k k=1 | 500k | running | 0.70 (Table 5) |
+| Pretrain 1k k=1 | 500k | 0.698 ± 0.032 | 0.70 (Table 5) |
 | No-pretrain 1k k=10 | 500k | 0.545 ± 0.060 | – (not run) |
 | No-pretrain 1k k=1 | 500k | 0.706 ± 0.026 | – (paper used s=5M: 0.56, row below) |
 | No-pretrain 1k k=1 | 5M | 0.560 ± 0.086 | 0.56 (Table 4) |
@@ -45,6 +45,7 @@ Each changes one thing relative to the SDMLP No-pretrain grid cells (s = 500k). 
 | Run | s | ordinal | s3 | s15 | s27 | s97 |
 |---|---|---|---|---|---|---|
 | Pretrain 1k k=10 | 500k | 0.645 | 0.602 | 0.607 | 0.641 | 0.613 |
+| Pretrain 1k k=1 | 500k | 0.751 | 0.678 | 0.671 | 0.702 | 0.686 |
 | No-pretrain 1k k=10 | 500k | 0.614 | 0.569 | 0.457 | 0.567 | 0.520 |
 | No-pretrain 1k k=1 | 500k | 0.678 | 0.745 | 0.696 | 0.717 | 0.694 |
 | No-pretrain 1k k=1 | 5M | 0.617 | 0.471 | 0.474 | 0.666 | 0.570 |

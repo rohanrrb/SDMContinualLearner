@@ -10,6 +10,7 @@ noted.
 | Run | Acc. | Top-k in force from epoch | Neurons nearest a task-1 class, after task 1 → end (chance 0.20) | Old-class coverage at end | Neurons idle on all test inputs at end |
 |---|---|---|---|---|---|
 | Pretrain k=10 (E1) | 0.621 | 0 (pre-trained) | 0.20 → 0.17 | 0.70 | 88 |
+| Pretrain k=1 (E3d) | 0.698 | 0 (pre-trained) | 0.16 → 0.15 | 0.73 | 540 |
 | No-pretrain k=10 (E3c) | 0.545 | ~80 | 0.76 → 0.78 | 0.64 | 29 |
 | No-pretrain k=10, s=5M (E3a) | 0.294 | ~1,350 | 0.84 → 0.94 | 0.54 | 3 |
 | No-pretrain k=1 (E3e) | 0.706 | ~730 | 0.80 → 0.84 | 0.71 | 135 |
@@ -43,7 +44,8 @@ noted.
    (0.75, acc. 0.50) but fails in the readout.
 4. **Dead neurons are not the bottleneck.** The homeostatic threshold eliminated idle neurons
    (1 of 1000) and was the worst method; SDMLP with 29 idle neurons and k=1 with 135 idle neurons
-   do better. Idle neurons act as a protected reserve, not a waste.
+   do better. Pretrain k=1 matches the paper (0.698) with 540 of 1000 neurons never firing on test
+   data: half the network is held in reserve. Idle neurons act as a protected reserve, not a waste.
 5. **Neurogenesis is the only method that undoes the collapse** (0.90 → 0.51 of neurons nearest
    task 1) while keeping old-class coverage at the pre-trained level (0.70).
 6. **The fly-style output rule moves neurons but cannot learn new classes.** Neurons spread out
@@ -58,6 +60,7 @@ accuracy exactly for every run). Fixed rule k_read = 10 · k_write (not chosen o
 | Run | k_write | read at k_write | read at 10 · k_write | change |
 |---|---|---|---|---|
 | Pretrain k=10 | 10 | 0.621 | 0.656 | +0.035 |
+| Pretrain k=1 | 1 | 0.698 | 0.734 | +0.036 |
 | No-pretrain k=10 | 10 | 0.545 | 0.578 | +0.033 |
 | No-pretrain k=10, s=5M | 10 | 0.294 | 0.419 | +0.125 |
 | No-pretrain k=1 | 1 | 0.706 | 0.730 | +0.024 |
@@ -68,6 +71,6 @@ accuracy exactly for every run). Fixed rule k_read = 10 · k_write (not chosen o
 | Fly-style output k=10 | 10 | 0.497 | 0.452 | −0.045 |
 | Neurogenesis k=10 | 10 | 0.594 | 0.609 | +0.015 |
 
-Reading denser than writing helps in 9 of 10 configurations, most where forgetting is worst. The
+Reading denser than writing helps in 10 of 11 configurations, most where forgetting is worst. The
 exception is the fly-style output rule, whose output weights were never trained to cancel the
 extra neurons. Best no-pretrain number of the night: maturation k=1 read at k=10, 0.748.

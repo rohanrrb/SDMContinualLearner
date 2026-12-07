@@ -77,7 +77,7 @@ Moving along a row changes only k; moving down a column changes only pre-trainin
 
 | Method | Pretrain k=10 | Pretrain k=1 | No-pretrain k=10 | No-pretrain k=1 |
 |---|---|---|---|---|
-| SDMLP (baseline) | 0.621 ± 0.020 | pending | 0.545 ± 0.060 | pending |
+| SDMLP (baseline) | 0.621 ± 0.020 | 0.698 ± 0.032 | 0.545 ± 0.060 | 0.706 ± 0.026 |
 
 ### Pretrain 1k k=10 (E1): reproduction of the paper's 1k-neuron result
 
@@ -130,7 +130,10 @@ checkpoint, since E1's was pre-trained with k = 10.
 ```
 
 `--k 1` must be passed to `run_logged.py`: command-line settings override the checkpoint's, and
-the default is k = 10. Driver: `scripts/e3de_launch.sh`. Results: pending.
+the default is k = 10. Driver: `scripts/e3de_launch.sh`.
+
+**Result:** 0.698 ± 0.032 (ordinal 0.751, s3 0.678, s15 0.671, s27 0.702, s97 0.686); paper 0.70
+(Table 5). Pre-training: 300 epochs on 10 threads, final ImageNet32 train acc. 0.165.
 
 ### No-pretrain 1k k=10 (E3c) (done 2026-12-06)
 
@@ -141,7 +144,7 @@ pre-training used. Shared setup, motivation and diagnostics for all no-pretrain 
 
 **Result:** 0.545 ± 0.060 (ordinal 0.614, s3 0.569, s15 0.457, s27 0.567, s97 0.520).
 
-### No-pretrain 1k k=1 (E3e) (queued, 2026-12-06)
+### No-pretrain 1k k=1 (E3e) (done 2026-12-06)
 
 Identical to No-pretrain 1k k=10 (E3c) except k = 1.
 
@@ -149,7 +152,10 @@ Identical to No-pretrain 1k k=10 (E3c) except k = 1.
 .venv/bin/python run_logged.py --seed 0 --k 1 --gaba_T 500000 --run_id e3e_nopre_k1_s500k [--split_seed S]
 ```
 
-Driver: `scripts/e3de_launch.sh`. Results: pending.
+Driver: `scripts/e3de_launch.sh`.
+
+**Result:** 0.706 ± 0.026 (ordinal 0.678, s3 0.745, s15 0.696, s27 0.717, s97 0.694). The paper's
+same setup at s = 5M gives 0.56, which we reproduce (0.560, E3b).
 
 ### Why the no-pretrain runs (E3)
 
@@ -339,7 +345,7 @@ forgetting stays among the uncovered classes.
 | File (in `pretrained/`) | Pre-training | Used by |
 |---|---|---|
 | `SDM_1K_k10_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs, k=10 | E1, E2-check |
-| `SDM_1K_k1_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs, k=1 (pending) | Pretrain 1k k=1 (E3d) |
+| `SDM_1K_k1_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs, k=1 | Pretrain 1k k=1 (E3d) |
 | `SDM_1K_k10_ImageNet32_s0_ep50.ckpt` | full ImageNet32, 50 epochs | E2a, E2d |
 | `SDM_1K_k10_ImageNet32_s0_ep50_noveh.ckpt` | minus 73 vehicle classes, 50 epochs | E2b, E2d |
 | `SDM_1K_k10_ImageNet32_s0_ep50_randctrl.ckpt` | minus 73 random classes, 50 epochs | E2c |
