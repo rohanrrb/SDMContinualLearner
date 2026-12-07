@@ -13,7 +13,7 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 | | k=10 | k=1 |
 |---|---|---|
 | **Pretrain** | 0.621 ± 0.020 | running |
-| **No-pretrain** | 0.545 ± 0.060 | running |
+| **No-pretrain** | 0.545 ± 0.060 | 0.706 ± 0.026 |
 
 ## All runs vs the paper
 
@@ -22,11 +22,23 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 | Pretrain 1k k=10 | 500k | 0.621 ± 0.020 | 0.63 (Table 5) |
 | Pretrain 1k k=1 | 500k | running | 0.70 (Table 5) |
 | No-pretrain 1k k=10 | 500k | 0.545 ± 0.060 | – (not run) |
-| No-pretrain 1k k=1 | 500k | running | – (paper used s=5M: 0.56, row below) |
+| No-pretrain 1k k=1 | 500k | 0.706 ± 0.026 | – (paper used s=5M: 0.56, row below) |
 | No-pretrain 1k k=1 | 5M | 0.560 ± 0.086 | 0.56 (Table 4) |
 | No-pretrain 1k k=10 | 5M | 0.294 ± 0.039 | – (not run) |
 | No-pretrain iid 1k k=10 (all classes at once) | 5M | 0.853 (single run) | closest: Oracle 1K 0.93 (Tables 4, 5; trained on full CIFAR-10, listed with k = NA, so likely not the same top-k model) |
 | No-pretrain iid 1k k=1 (all classes at once) | 5M | 0.849 (single run) | closest: Oracle 1K 0.93 (Tables 4, 5; trained on full CIFAR-10, listed with k = NA, so likely not the same top-k model) |
+
+## New methods (No-pretrain row, k=10)
+
+Each changes one thing relative to No-pretrain 1k k=10 (s = 500k). See `EXPERIMENTS.md`, E4.
+
+| Method | No-pretrain k=10 | vs SDMLP |
+|---|---|---|
+| SDMLP (baseline) | 0.545 ± 0.060 | |
+| Maturation threshold (E4a) | queued / running |  |
+| Homeostatic threshold (E4b) | queued / running |  |
+| Fly-style output learning (E4c) | queued / running |  |
+| Neurogenesis (E4d) | queued / running |  |
 
 ## Per split
 
@@ -34,5 +46,6 @@ Only pre-training or k changes between cells; everything else is fixed (s = 500k
 |---|---|---|---|---|---|---|
 | Pretrain 1k k=10 | 500k | 0.645 | 0.602 | 0.607 | 0.641 | 0.613 |
 | No-pretrain 1k k=10 | 500k | 0.614 | 0.569 | 0.457 | 0.567 | 0.520 |
+| No-pretrain 1k k=1 | 500k | 0.678 | 0.745 | 0.696 | 0.717 | 0.694 |
 | No-pretrain 1k k=1 | 5M | 0.617 | 0.471 | 0.474 | 0.666 | 0.570 |
 | No-pretrain 1k k=10 | 5M | 0.284 | 0.267 | 0.258 | 0.356 | 0.304 |
