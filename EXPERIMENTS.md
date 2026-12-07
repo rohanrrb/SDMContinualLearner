@@ -15,13 +15,71 @@ knowledge?
 
 All experiments use Split CIFAR-10 (5 tasks × 2 classes, class-incremental: one 10-way head,
 no task labels at test) on the frozen ConvMixer embeddings the upstream repo provides, with
-the 1k-neuron, k = 10 SDMLP.
+a 1k-neuron SDMLP (top-k via the GABA switch in every run).
+
+"Pretrain" = the SDMLP layer is first trained on ImageNet32 embeddings; "No-pretrain" = it starts
+from random weights. The ConvMixer that produces the embeddings is frozen in every experiment.
+Short IDs (E1, E3a, ...) are kept in brackets because run ids and earlier notes use them.
 
 ---
 
 ## Experiments
 
-### E1. Reproduction of the paper's 1k-neuron result
+| Experiment | ID | Pre-training | k | s (GABA) | CL epochs/task | Status | Run ids |
+|---|---|---|---|---|---|---|---|
+| **Evaluation grid** (run for every method) | | | | | | | |
+| Pretrain 1k k=10 | E1 | ImageNet32, 300 ep | 10 | 500k | 2,000 | done, 0.621 | `main_pretrained_sdm1k_k10_s0[_splitS]` |
+| Pretrain 1k k=1 | E3d | ImageNet32, 300 ep | 1 | 500k | 2,000 | queued | `e3d_pre_k1[_splitS]` |
+| No-pretrain 1k k=10 | E3c | none | 10 | 500k | 2,000 | running | `e3c_nopre_k10_s500k[_splitS]` |
+| No-pretrain 1k k=1 | E3e | none | 1 | 500k | 2,000 | queued | `e3e_nopre_k1_s500k[_splitS]` |
+| **Also running tonight** | | | | | | | |
+| No-pretrain 1k k=10, s=5M (paper setting) | E3a | none | 10 | 5M | 2,000 | running | `e3a_nopre_k10_s5M[_splitS]` |
+| No-pretrain 1k k=1, s=5M (paper Table 4) | E3b | none | 1 | 5M | 2,000 | running | `e3b_nopre_k1_s5M[_splitS]` |
+| No-pretrain iid 1k k=10 (no tasks) | E3-iid10 | none | 10 | 5M | 2,000 epochs, all classes jointly | running | `e3_iid_k10_s5M` |
+| No-pretrain iid 1k k=1 (no tasks) | E3-iid1 | none | 1 | 5M | 2,000 epochs, all classes jointly | running | `e3_iid_k1_s5M` |
+
+Tonight's runs (2026-12-06), plus the finished Pretrain 1k k=10 run that completes the evaluation grid.
+Accuracy = final 10-class accuracy, mean over 5 splits. Earlier experiments (E1b, E2) are listed
+further down under their original names.
+
+## Evaluation grid: run this for every method
+
+**Every method we try (ours or a teammate's: thresholds, extra loss terms, etc.) is evaluated on
+these four settings, and only these four, with everything else fixed.** The SDMLP runs below are
+the baseline each method is compared to, cell by cell.
+
+| | k=10 | k=1 |
+|---|---|---|
+| **Pretrain** | Pretrain 1k k=10 (E1) | Pretrain 1k k=1 (E3d) |
+| **No-pretrain** | No-pretrain 1k k=10 (E3c) | No-pretrain 1k k=1 (E3e) |
+
+**Fixed settings (do not change when testing a method):**
+
+| | |
+|---|---|
+| Data | Split CIFAR-10 on the frozen ConvMixer embeddings, 5 tasks × 2 classes, class-incremental |
+| Model | 1k neurons, GABA switch (`GABA_SWITCH_ACT_BIN`) with s = 500k |
+| Pre-training (Pretrain rows) | ImageNet32 embeddings, 300 epochs, SGD momentum 0.9, lr 0.03, batch 128, grad clip 1.0 |
+| CL | SGD (no momentum), lr 0.05, batch 128, grad clip 1.0, 2,000 epochs per task |
+| Splits / seed | ordinal + random splits 3, 15, 27, 97 (5 runs per cell); seed 0 |
+| Metric | final accuracy on all 10 classes, mean ± std over the 5 splits |
+
+Moving along a row changes only k; moving down a column changes only pre-training.
+
+**Testing a method:**
+- Change only the method. For the Pretrain row, pre-train with the method as well, using the
+  settings above, so the checkpoint and the CL run use the same model.
+- A method with no k (e.g. a fixed threshold): tune it so the average number of active neurons
+  per input is 10 and 1, in place of k.
+- Add one row to the results table below, with all four cells filled.
+
+**Results** (final 10-class accuracy, mean ± std over 5 splits)
+
+| Method | Pretrain k=10 | Pretrain k=1 | No-pretrain k=10 | No-pretrain k=1 |
+|---|---|---|---|---|
+| SDMLP (baseline) | 0.621 ± 0.020 | pending | pending | pending |
+
+### Pretrain 1k k=10 (E1): reproduction of the paper's 1k-neuron result
 
 The paper's main pipeline: pre-train SDMLP on ImageNet32 ConvMixer embeddings, swap in a fresh
 10-way output head, then learn the five CIFAR-10 tasks in sequence.
@@ -59,6 +117,103 @@ results).
   uses s = 500k for the GABA switch; the paper's Appendix B.3 says 250k.
 - One training seed (upstream never seeds training); the spread is over class splits.
 - 1k neurons only. The paper's 10k headline result (0.71, Table 1) is not reproduced.
+
+### Pretrain 1k k=1 (E3d) (queued, 2026-12-06)
+
+Identical to Pretrain 1k k=10 (E1) except k = 1, in both pre-training and CL. Needs its own
+checkpoint, since E1's was pre-trained with k = 10.
+
+```bash
+.venv/bin/python pretrain.py --seed 0 --k 1 --out pretrained/SDM_1K_k1_ImageNet32_s0.ckpt     # ~4 h on CPU
+.venv/bin/python run_logged.py --seed 0 --load_path pretrained/SDM_1K_k1_ImageNet32_s0.ckpt --k 1 \
+    --run_id e3d_pre_k1 [--split_seed S]                                                     # 5 splits
+```
+
+`--k 1` must be passed to `run_logged.py`: command-line settings override the checkpoint's, and
+the default is k = 10. Driver: `scripts/e3de_launch.sh`. Results: pending.
+
+### No-pretrain 1k k=10 (E3c) (running, started 2026-12-06)
+
+Identical to Pretrain 1k k=10 (E1) except the SDMLP starts from random weights: GABA counters
+start at 0 and the switch to top-k happens during task 1. s = 500k is the value E1's
+pre-training used. Shared setup, motivation and diagnostics for all no-pretrain runs:
+[Why the no-pretrain runs](#why-the-no-pretrain-runs-e3). Driver: `scripts/e3_launch.sh`.
+Results: pending.
+
+### No-pretrain 1k k=1 (E3e) (queued, 2026-12-06)
+
+Identical to No-pretrain 1k k=10 (E3c) except k = 1.
+
+```bash
+.venv/bin/python run_logged.py --seed 0 --k 1 --gaba_T 500000 --run_id e3e_nopre_k1_s500k [--split_seed S]
+```
+
+Driver: `scripts/e3de_launch.sh`. Results: pending.
+
+### Why the no-pretrain runs (E3)
+
+The paper (App. E.2) says 1K SDMLP without pre-training does poorly (0.56) because it "lacks
+sufficient capacity". But the 1K network does fine with pre-training (Pretrain 1k k=10: 0.62) and
+as a jointly trained oracle (0.93). The no-pretrain runs test whether the gap is really capacity
+or neuron allocation, and in particular whether neurons die or get locked onto task 1 at the GABA
+switch.
+
+**Shared setup (as in the paper's `exp_commands/cont_learn_on_SplitCIFAR10_embeddings_no_pretrain.py`)**
+
+| | |
+|---|---|
+| Data | Split CIFAR-10 on the frozen **ConvMixer embeddings** (256-d), 5 tasks × 2 classes, class-incremental |
+| Splits / seed | ordinal + random splits 3, 15, 27, 97; seed 0 |
+| Init | random. **No ImageNet32 pre-training**: GABA counters start at 0 and the switch happens during task 1 |
+| Model | SDMLP 1K neurons, `GABA_SWITCH_ACT_BIN`, positive weights, L2-normalized addresses, no bias |
+| Optimizer | SGD (no momentum), lr 0.05, batch 128, grad clip 1.0 |
+| Epochs | 2,000 per task, 10,000 total (full schedule, comparable to the paper) |
+| Paper (Table 4) | 1K k=1: **0.56**; 1K EWC 0.52; 1K SDMLP+EWC 0.54; 10K k=10 0.77; oracle 0.93 |
+
+The paper's no-pretrain setting uses s = 5M (No-pretrain 1k k=10 / k=1, s=5M, below). The evaluation
+grid uses s = 500k so that the only difference from the pretrain runs is pre-training itself.
+
+**Diagnostics**
+1. Capacity: iid vs CL accuracy. iid near 0.93 means the network has room for all 10 classes and the CL gap is allocation, not capacity.
+2. Dead neurons over time, aligned to the GABA-switch epoch and to task boundaries (s = 5M vs s = 500k vs pretrained).
+3. Neuron placement at the switch: cosine of each neuron address to each class centroid. Are nearly all addresses on task-1 classes?
+4. Recruitment: fresh neurons won per task, effective number of neurons used, concentration.
+5. Hidden layer vs head: refit the output layer on frozen hidden activations (`sdm_logging/readout_test.py`).
+
+Note: the GABA counters also increase on validation passes (upstream `TopK_Act.forward`), so
+switch timing includes validation data. This is the same in all runs.
+
+Step 2 (planned, only if the diagnostics point at allocation or dead neurons): alternative sparsity
+mechanisms such as a fixed activation threshold or homeostatic per-neuron thresholds.
+
+
+## Also running tonight
+
+### No-pretrain 1k k=10, s=5M: paper setting (E3a) (running, started 2026-12-06)
+
+Same as No-pretrain 1k k=10 (E3c) except s = 5M, the paper's no-pretrain value, so the switch to
+top-k happens later. Setup: [Why the no-pretrain runs](#why-the-no-pretrain-runs-e3).
+Run ids `e3a_nopre_k10_s5M[_splitS]`. Results: pending.
+
+### No-pretrain 1k k=1, s=5M: paper Table 4 (E3b) (running, started 2026-12-06)
+
+Same as No-pretrain 1k k=10, s=5M (E3a) except k = 1. Reproduces the paper's Table 4 row
+(1K, k=1, 0.56). Run ids `e3b_nopre_k1_s5M[_splitS]`. Results: pending.
+
+### No-pretrain iid 1k k=10 / k=1: capacity control (E3-iid10, E3-iid1) (running, started 2026-12-06)
+
+Same network and settings as the s=5M runs, but trained on all 10 classes jointly (no tasks) for
+the same step budget (2,000 epochs × 50k images). Per-epoch accuracy, dead neurons and GABA
+progress go to `runs/<run_id>/iid_metrics.jsonl`. Run ids `e3_iid_k10_s5M`, `e3_iid_k1_s5M`.
+Results: pending.
+
+All s=5M and iid runs (17 jobs, together with No-pretrain 1k k=10 (E3c)):
+
+```bash
+scripts/e3_launch.sh     # all 17 jobs in parallel, OMP_NUM_THREADS=1 (faster than default threading); ~1.5 h on a 15-core Mac
+```
+
+## Earlier experiments
 
 ### E1b. Plasticity analysis of the E1 runs ("step 2")
 
@@ -151,59 +306,12 @@ vehicles). Ship/truck overwrites airplane/automobile more without vehicle pre-tr
 vs 0.97 → 0.47). Same conclusion as E2b, with a larger vehicle-on-vehicle effect: the extra
 forgetting stays among the uncovered classes.
 
-### E3. No pre-training: why does 1K SDMLP do so poorly? (running, started 2026-12-06)
-
-The paper (App. E.2) says 1K SDMLP without pre-training does poorly (0.56) because it "lacks
-sufficient capacity". But the 1K network does fine with pre-training (E1: 0.62) and as a jointly
-trained oracle (0.93). E3 tests whether the gap is really capacity or neuron allocation, and in
-particular whether neurons die or get locked onto task 1 at the GABA switch.
-
-**Setup (same as the paper's `exp_commands/cont_learn_on_SplitCIFAR10_embeddings_no_pretrain.py`)**
-
-| | |
-|---|---|
-| Data | Split CIFAR-10 on the frozen **ConvMixer embeddings** (256-d), 5 tasks × 2 classes, class-incremental |
-| Splits / seed | ordinal + random splits 3, 15, 27, 97; seed 0 |
-| Init | random. **No ImageNet32 pre-training**: GABA counters start at 0 and the switch happens during task 1 |
-| Model | SDMLP 1K neurons, `GABA_SWITCH_ACT_BIN`, positive weights, L2-normalized addresses, no bias |
-| Optimizer | SGD (no momentum), lr 0.05, batch 128, grad clip 1.0 |
-| Epochs | 2,000 per task, 10,000 total (full schedule, comparable to the paper) |
-| Paper (Table 4) | 1K k=1: **0.56**; 1K EWC 0.52; 1K SDMLP+EWC 0.54; 10K k=10 0.77; oracle 0.93 |
-
-**Runs**
-
-| ID | What | k | s (GABA) | Run ids |
-|---|---|---|---|---|
-| E3a | CL, paper's default k | 10 | 5M | `e3a_nopre_k10_s5M[_splitS]` |
-| E3b | CL, **reproduces Table 4 row (1K, k=1, 0.56)** | 1 | 5M | `e3b_nopre_k1_s5M[_splitS]` |
-| E3c | CL, early switch (s used for pre-training) | 10 | 500k | `e3c_nopre_k10_s500k[_splitS]` |
-| E3-iid10 | Capacity control: same net, all 10 classes jointly, same step budget (2,000 epochs × 50k) | 10 | 5M | `e3_iid_k10_s5M` |
-| E3-iid1 | Capacity control | 1 | 5M | `e3_iid_k1_s5M` |
-
-```bash
-scripts/e3_launch.sh     # all 17 jobs in parallel, OMP_NUM_THREADS=1 (faster than default threading); ~1.5 h on a 15-core Mac
-```
-
-**Diagnostics**
-1. Capacity: iid vs CL accuracy. iid near 0.93 means the network has room for all 10 classes and the CL gap is allocation, not capacity.
-2. Dead neurons over time, aligned to the GABA-switch epoch and to task boundaries (E3a vs E3c vs pretrained E1).
-3. Neuron placement at the switch: cosine of each neuron address to each class centroid. Are nearly all addresses on task-1 classes?
-4. Recruitment: fresh neurons won per task, effective number of neurons used, concentration.
-5. Hidden layer vs head: refit the output layer on frozen hidden activations (`sdm_logging/readout_test.py`).
-
-Note: the GABA counters also increase on validation passes (upstream `TopK_Act.forward`), so
-switch timing includes validation data. This is the same in all runs.
-
-Step 2 (planned, only if the diagnostics point at allocation or dead neurons): alternative sparsity
-mechanisms such as a fixed activation threshold or homeostatic per-neuron thresholds.
-
-Results: pending.
-
 ### Checkpoints
 
 | File (in `pretrained/`) | Pre-training | Used by |
 |---|---|---|
-| `SDM_1K_k10_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs | E1, E2-check |
+| `SDM_1K_k10_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs, k=10 | E1, E2-check |
+| `SDM_1K_k1_ImageNet32_s0.ckpt` | full ImageNet32, 300 epochs, k=1 (pending) | Pretrain 1k k=1 (E3d) |
 | `SDM_1K_k10_ImageNet32_s0_ep50.ckpt` | full ImageNet32, 50 epochs | E2a, E2d |
 | `SDM_1K_k10_ImageNet32_s0_ep50_noveh.ckpt` | minus 73 vehicle classes, 50 epochs | E2b, E2d |
 | `SDM_1K_k10_ImageNet32_s0_ep50_randctrl.ckpt` | minus 73 random classes, 50 epochs | E2c |
@@ -230,7 +338,8 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | `heldout/analyze_heldout.py`, `analysis/heldout_summary.json` | E2 per-class interference analysis and its output |
 | `scripts/short_cl.sh`, `scripts/pretrain_then_cl.sh`, `scripts/vehlast_cl.sh`, `heldout/make_vehlast_split.sh` | E2 drivers |
 | `run_iid.py` | E3 capacity control: from-scratch SDMLP trained jointly on all 10 CIFAR-10 classes; per-epoch accuracy, dead neurons (train/test), GABA progress → `runs/<run_id>/iid_metrics.jsonl` |
-| `scripts/e3_launch.sh` | E3 driver |
+| `scripts/e3_launch.sh` | Driver for No-pretrain 1k k=10 (E3c), the s=5M runs (E3a/b) and the iid controls |
+| `scripts/e3de_launch.sh` | Driver for Pretrain 1k k=1 (E3d) and No-pretrain 1k k=1 (E3e); waits for the E3 batch to finish |
 | `analysis/` | E1b outputs (`summary.json`, `readout.json`, `fig1-5`), plotting scripts in `analysis/plots/`, and the results page in `analysis/page/` |
 | `pretrained/SDM_1K_k10_ImageNet32_s0.ckpt`, `pretrained/*.log` | E1 pre-trained checkpoint (Lightning format, includes GABA counters) and pre-training logs |
 | `pretrained/SDM_1K_k10_ImageNet32_s0_ep50{,_noveh,_randctrl}.ckpt` | E2a/b/c 50-epoch checkpoints |
