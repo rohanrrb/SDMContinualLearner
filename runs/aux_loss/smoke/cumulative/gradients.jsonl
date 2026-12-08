@@ -1,0 +1,4 @@
+{"ce_norm": 0.004593037534505129, "aux_norm": 0.0393657423555851, "weighted_ratio": 0.08570742607116699, "cosine": 0.02402261272072792, "nonwinning_aux_gradient_neurons": 547, "epoch": 0, "optimizer_step": 0, "coefficient": 0.01, "task": 0}
+{"ce_norm": 0.004626666195690632, "aux_norm": 0.03583865985274315, "weighted_ratio": 0.02582036331295967, "cosine": 0.04323399066925049, "nonwinning_aux_gradient_neurons": 520, "epoch": 1, "optimizer_step": 2, "coefficient": 0.003333333333333334, "task": 0}
+{"ce_norm": 0.004141267389059067, "aux_norm": 0.032734353095293045, "weighted_ratio": 0.0, "cosine": 0.08483514934778214, "nonwinning_aux_gradient_neurons": 573, "epoch": 2, "optimizer_step": 4, "coefficient": 0.0, "task": 1}
+{"ce_norm": 0.0042619346641004086, "aux_norm": 0.03314811363816261, "weighted_ratio": 0.0, "cosine": 0.04787019267678261, "nonwinning_aux_gradient_neurons": 589, "epoch": 3, "optimizer_step": 6, "coefficient": 0.0, "task": 1}

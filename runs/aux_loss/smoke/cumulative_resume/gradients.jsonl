@@ -1,0 +1,2 @@
+{"ce_norm": 0.004141267389059067, "aux_norm": 0.032734353095293045, "weighted_ratio": 0.0, "cosine": 0.08483514934778214, "nonwinning_aux_gradient_neurons": 573, "epoch": 2, "optimizer_step": 4, "coefficient": 0.0, "task": 1}
+{"ce_norm": 0.0042619346641004086, "aux_norm": 0.03314811363816261, "weighted_ratio": 0.0, "cosine": 0.04787019267678261, "nonwinning_aux_gradient_neurons": 589, "epoch": 3, "optimizer_step": 6, "coefficient": 0.0, "task": 1}

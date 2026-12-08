@@ -1,0 +1,45 @@
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/bin/python -m aux_loss.run AUX-E1 --stage nopre --k 10 --split ordinal --seed 0 --output runs/aux_loss/nopre/AUX-E1/k10/ordinal/seed0
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/lib/python3.10/site-packages/pytorch_lightning/core/lightning.py:2058: DeprecationWarning: `torch.distributed._sharded_tensor` will be deprecated, use `torch.distributed._shard.sharded_tensor` instead
+  from torch.distributed._sharded_tensor import pre_load_state_dict_hook, state_dict_hook
+epoch 1 step 79 accuracy 0.1000
+epoch 25 step 1975 accuracy 0.1979
+epoch 50 step 3950 accuracy 0.1969
+epoch 75 step 5925 accuracy 0.1975
+epoch 100 step 7900 accuracy 0.1976
+epoch 125 step 9875 accuracy 0.1974
+epoch 150 step 11850 accuracy 0.1979
+epoch 175 step 13825 accuracy 0.1974
+epoch 200 step 15800 accuracy 0.1979
+epoch 225 step 17775 accuracy 0.3524
+epoch 250 step 19750 accuracy 0.3568
+epoch 275 step 21725 accuracy 0.3598
+epoch 300 step 23700 accuracy 0.3610
+epoch 325 step 25675 accuracy 0.3619
+epoch 350 step 27650 accuracy 0.3625
+epoch 375 step 29625 accuracy 0.3634
+epoch 400 step 31600 accuracy 0.3639
+epoch 425 step 33575 accuracy 0.4479
+epoch 450 step 35550 accuracy 0.4454
+epoch 475 step 37525 accuracy 0.4443
+epoch 500 step 39500 accuracy 0.4434
+epoch 525 step 41475 accuracy 0.4421
+epoch 550 step 43450 accuracy 0.4425
+epoch 575 step 45425 accuracy 0.4415
+epoch 600 step 47400 accuracy 0.4412
+epoch 625 step 49375 accuracy 0.4916
+epoch 650 step 51350 accuracy 0.4789
+epoch 675 step 53325 accuracy 0.4675
+epoch 700 step 55300 accuracy 0.4630
+epoch 725 step 57275 accuracy 0.4616
+epoch 750 step 59250 accuracy 0.4583
+epoch 775 step 61225 accuracy 0.4583
+epoch 800 step 63200 accuracy 0.4575
+epoch 825 step 65175 accuracy 0.5286
+epoch 850 step 67150 accuracy 0.6371
+epoch 875 step 69125 accuracy 0.6463
+epoch 900 step 71100 accuracy 0.6521
+epoch 925 step 73075 accuracy 0.6555
+epoch 950 step 75050 accuracy 0.6580
+epoch 975 step 77025 accuracy 0.6597
+epoch 1000 step 79000 accuracy 0.6614
+Completed runs/aux_loss/nopre/AUX-E1/k10/ordinal/seed0 in 492.0s

@@ -1,0 +1,19 @@
+{
+  "optimizer_steps": 79000,
+  "stage_optimizer_steps": 79000,
+  "milestones": {
+    "half_inhibitory": {
+      "epoch": 26,
+      "optimizer_step": 2054
+    },
+    "effective_topk": {
+      "epoch": 100,
+      "optimizer_step": 7900
+    },
+    "half_matured": {
+      "epoch": 250,
+      "optimizer_step": 19750
+    }
+  },
+  "runtime_seconds": 525.2884119999944
+}

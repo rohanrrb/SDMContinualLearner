@@ -1,0 +1,15 @@
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/bin/python -m aux_loss.run AUX-E4a --stage nopre --k 1 --split 97 --seed 0 --output runs/aux_loss/nopre/AUX-E4a/k1/97/seed0
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/lib/python3.10/site-packages/pytorch_lightning/core/lightning.py:2058: DeprecationWarning: `torch.distributed._sharded_tensor` will be deprecated, use `torch.distributed._shard.sharded_tensor` instead
+  from torch.distributed._sharded_tensor import pre_load_state_dict_hook, state_dict_hook
+epoch 1 step 79 accuracy 0.0848
+epoch 25 step 1975 accuracy 0.1533
+epoch 50 step 3950 accuracy 0.2069
+epoch 75 step 5925 accuracy 0.2056
+epoch 100 step 7900 accuracy 0.2046
+epoch 125 step 9875 accuracy 0.2037
+epoch 150 step 11850 accuracy 0.2031
+epoch 175 step 13825 accuracy 0.2029
+epoch 200 step 15800 accuracy 0.2027
+epoch 225 step 17775 accuracy 0.2661
+epoch 250 step 19750 accuracy 0.2022
+epoch 275 step 21725 accuracy 0.1967

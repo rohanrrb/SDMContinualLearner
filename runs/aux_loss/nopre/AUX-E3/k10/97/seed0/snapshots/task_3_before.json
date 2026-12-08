@@ -1,0 +1,149 @@
+{
+  "validation_accuracy": 0.32580000162124634,
+  "task_accuracy": [
+    0.3865000009536743,
+    0.24899999797344208,
+    0.9934999942779541,
+    0.0,
+    0.0
+  ],
+  "seen_task_accuracy": 0.4072499983012676,
+  "forgetting": [
+    0.6119999885559082,
+    0.7069999724626541,
+    0.0
+  ],
+  "mean_forgetting": 0.4396666536728541,
+  "inference_population_active_fraction": 0.0099999,
+  "inference_population_inactive_fraction": 0.9900001,
+  "task_one_address_fraction": 0.054999999701976776,
+  "class_address_counts": [
+    261,
+    45,
+    207,
+    16,
+    0,
+    0,
+    26,
+    10,
+    329,
+    106
+  ],
+  "class_coverage": [
+    0.584964394569397,
+    0.6187285780906677,
+    0.5808017253875732,
+    0.5670205354690552,
+    0.5654615163803101,
+    0.5447394847869873,
+    0.6638408899307251,
+    0.5440600514411926,
+    0.6334898471832275,
+    0.570112943649292
+  ],
+  "old_class_coverage": 0.6043142676353455,
+  "inference_utilization": {
+    "examples": 10000,
+    "population_active_fraction": 0.009999899999999999,
+    "population_inactive_fraction": 0.9900001,
+    "inactive_neuron_ratio": 0.344,
+    "near_dead_ratio": 0.0,
+    "below_uniform_cutoff_ratio": 0.344,
+    "near_dead_observed_ratio": 0.0,
+    "below_observed_cutoff_ratio": 0.344,
+    "min_count": 0,
+    "max_count": 7191,
+    "mean_count": 99.999,
+    "median_count": 1.0,
+    "std_count": 687.8765012696684,
+    "count_quantiles": [
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      10.0,
+      3639.759999999981
+    ],
+    "count_cv": 6.878833801034695
+  },
+  "event": "task_3_before",
+  "task": 3,
+  "epoch": 600,
+  "step": 47400,
+  "runtime_seconds": 258.5295711669605,
+  "training_lifetime": {
+    "examples": 6000000,
+    "population_active_fraction": 0.009999931666666666,
+    "population_inactive_fraction": 0.9900000683333333,
+    "inactive_neuron_ratio": 0.001,
+    "near_dead_ratio": 0.146,
+    "below_uniform_cutoff_ratio": 0.147,
+    "near_dead_observed_ratio": 0.146,
+    "below_observed_cutoff_ratio": 0.147,
+    "min_count": 0,
+    "max_count": 2762445,
+    "mean_count": 59999.59,
+    "median_count": 2604.0,
+    "std_count": 284246.90340842045,
+    "count_quantiles": [
+      52.93,
+      394.70000000000005,
+      1051.0,
+      6294.5,
+      16771.200000000004,
+      1597196.69
+    ],
+    "count_cv": 4.737480762925554
+  },
+  "training_task": {
+    "examples": 0,
+    "population_active_fraction": 0.0,
+    "population_inactive_fraction": 1.0,
+    "inactive_neuron_ratio": 1.0,
+    "near_dead_ratio": 0.0,
+    "below_uniform_cutoff_ratio": 1.0,
+    "near_dead_observed_ratio": 0.0,
+    "below_observed_cutoff_ratio": 0.0,
+    "min_count": 0,
+    "max_count": 0,
+    "mean_count": 0.0,
+    "median_count": 0.0,
+    "std_count": 0.0,
+    "count_quantiles": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "count_cv": null
+  },
+  "previously_unused_recruited": 0,
+  "previously_underused_recruited": 0,
+  "previously_dormant_recruited": 0,
+  "previously_used_activation_fraction": null,
+  "previously_unused_activation_fraction": null,
+  "drift_groups": {
+    "previously_high": {
+      "n": 100,
+      "address": 0.23422051966190338,
+      "output": 0.9169291853904724
+    },
+    "previously_underused": {
+      "n": 146,
+      "address": 0.004965841770172119,
+      "output": 0.0002377749769948423
+    },
+    "previously_inactive": {
+      "n": 1,
+      "address": 0.004993210546672344,
+      "output": 0.0
+    },
+    "earlier_specialists": {
+      "n": 772,
+      "address": 0.0349259153008461,
+      "output": 0.12122135609388351
+    }
+  }
+}
