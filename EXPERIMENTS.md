@@ -334,6 +334,24 @@ every method and k = 1 or pre-training may behave differently: v2 α = 0.03, U =
 5 orderings, the sections 3–4 protocol (`scripts/e5_grid_jobs.txt`, run ids `e5_aux_{nopre,pre}_k{10,1}[_splitS]`).
 Prediction from calibration: slightly below SDMLP in the No-pretrain k = 10 cell.
 
+**Seed noise, matched maturation, v1 ablations (done 04:09).** Same protocol (ordinal tuning split, full
+length, held-out score):
+
+| run | acc | per task |
+|---|---|---|
+| SDMLP seeds 0 / 1 / 2 | 0.626 / 0.613 / 0.631 (mean 0.623, sd 0.009) | seed 1: [0.84, 0.24, 0.18, 0.85, 0.95] |
+| maturation seeds 0 / 1 | 0.629 / 0.631 | no gain under this protocol on this ordering (test, 5 orderings: +0.04) |
+| v1 ablation (a) batch f, α 0.03 | **0.212** | [0.03, 0.06, 0.00, 0.00, 0.98]: every old task erased |
+| v1 ablation (b) two-sided g = f − 1, α 0.03 | **0.670** | [0.89, 0.31, 0.26, 0.93, 0.94]: every old task better |
+
+(a) confirms the within-batch trap: a batch holds only the current task, so balancing within it spreads
+the current task over every neuron. (b) contradicts the prediction (it was expected to move toward
+homeostatic): +0.047, about 5 seed sd. Under-used winners are also pulled toward the current input, but
+only winners get a gradient, so silent neurons are still never pulled: the protection against the
+homeostatic trap comes from winners-only P and lifetime f, not from the hinge. Replication (seeds 1, 2)
+and α ∈ {0.01, 0.1, 0.3} queued (`scripts/e5v5_jobs.txt`, run ids `e5cal_two_*`).
+The v2 grid was cut to the 8 jobs already running (orderings ordinal and 3); the other 12 were cancelled.
+
 ## Tuning dependence, stage 1 (E6, started 2026-12-08)
 
 **What is tested.** How much each method depends on good hyperparameters. Methods: SDMLP,
@@ -355,6 +373,20 @@ Jobs: `scripts/tune_jobs.txt`, run by `scripts/run_jobs.sh`. Run ids `tune_<meth
 within 0.02 of best, variance share of config vs ordering, expected best after n = 1, 2, 4, 8, 16 configs.
 Stage 2 (full-length evaluation of the picks) follows from these.
 
+**E6 stage 1 result (4 methods done 04:05; aux pending).** `analysis/tune_stage1.json`:
+
+| method | default | median | p10 | best | E[best of 1 / 4 / 16] | within 0.02 of best | var. share of config |
+|---|---|---|---|---|---|---|---|
+| SDMLP | 0.606 | 0.706 | 0.554 | 0.865 | 0.689 / 0.814 / 0.865 | 19% | 0.95 |
+| maturation | 0.663 | 0.750 | 0.585 | 0.863 | 0.724 / 0.833 / 0.863 | 19% | 0.95 |
+| homeostatic | 0.779 | 0.664 | 0.596 | 0.853 | 0.691 / 0.798 / 0.853 | 12% | 0.89 |
+| neurogenesis | 0.696 | 0.556 | 0.324 | 0.836 | 0.541 / 0.744 / 0.836 | 6% | 0.98 |
+
+Same ceiling for every method (0.84–0.87). SDMLP, maturation and homeostatic peak at k 4–18 with a late
+switch (ρ 0.35–0.6); neurogenesis peaks with an early switch (ρ ≤ 0.07) and gives 0.32 (newest task only)
+for every late-switch config. Maturation is the least tuning-dependent, neurogenesis the most. Cross-ordering
+transfer at n = 16 equals same-ordering best for all four (the same config wins on both orderings).
+
 **E6 stage 3, proxy check (queued 02:45, before stage 1 finished).** Interim stage-1 scores favour a
 late switch (ρ ≈ 0.35–0.6, i.e. top-k in force only after a third to half of task 1). At full length that
 regime is the s = 5M one that scored 0.294 on test (ρ ≈ 0.25). If the proxy rewards it, tuning on the proxy
@@ -364,6 +396,16 @@ E = 2,000): SDMLP c03, c04, c14, c08, c13; maturation c01, c03, c15; homeostatic
 SDMLP's default at full length is `e5cal_a0` (0.626). Jobs `scripts/fullcheck_jobs.txt` (generator
 `scripts/make_fullcheck_jobs.py`), run ids `full_<method>_c<j>_ord`. Prediction: late-switch configs fall
 below the default at full length.
+
+**E6 stage 3 result: the prediction was wrong; the proxy mostly ranks configs right.** Full length vs
+proxy (ordinal): SDMLP c03 (k 4, ρ 0.48) 0.687 vs proxy 0.848; c14 (k 9, ρ 0.62) 0.672 / 0.826; c04 (k 1,
+ρ 0.35) 0.613 / 0.826; c13 (k 1, ρ 0.06) 0.532 / 0.689; c08 (k 10, ρ 0.075) **0.305** / 0.710; maturation c03
+0.690 / 0.850; homeostatic c14 0.683 / 0.847, c00 0.574 / 0.746. Default SDMLP 0.623 / 0.619. Late
+switches are good at full length too; the proxy's one big miss is c08, which collapses at full length.
+So at k ≈ 10 accuracy is not monotone in s: good at ρ 0.025, collapsed at 0.075 (and at 0.25 on test, the
+s = 5M run), good again at 0.5–0.6. **k × s map queued** to locate the valley: k ∈ {10, 1} ×
+ρ ∈ {0.01, 0.05, 0.1, 0.15, 0.25, 0.35, 0.8}, full length, held-out score (`scripts/smap_jobs.txt`, run ids
+`smap_k{k}_r{ρ}`).
 
 ## Earlier experiments
 

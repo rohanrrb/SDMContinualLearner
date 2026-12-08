@@ -1,0 +1,6 @@
+# E5 two-sided (v1 --aux_sided two, lifetime f): seed replication at alpha 0.03 and alpha calibration. Protocol as E5cal.
+e5cal_two_a0.03_seed1 run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.03 --seed 1 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_two_a0.03_seed2 run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.03 --seed 2 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_two_a0.01 run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.01 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_two_a0.1 run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.1 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_two_a0.3 run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune

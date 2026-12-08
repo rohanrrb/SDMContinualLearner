@@ -1,0 +1,15 @@
+# E6 full-length k x s map (no-pre SDMLP, ordinal tuning split, 2,000 epochs/task, no validation pass, held-out score); s = rho * 2000 * 9000
+smap_k10_r0.01 run_logged.py --seed 0 --k 10 --gaba_T 180000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k10_r0.05 run_logged.py --seed 0 --k 10 --gaba_T 900000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k10_r0.1 run_logged.py --seed 0 --k 10 --gaba_T 1800000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k10_r0.15 run_logged.py --seed 0 --k 10 --gaba_T 2700000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k10_r0.25 run_logged.py --seed 0 --k 10 --gaba_T 4500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k10_r0.35 run_logged.py --seed 0 --k 10 --gaba_T 6300000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k10_r0.8 run_logged.py --seed 0 --k 10 --gaba_T 14400000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.01 run_logged.py --seed 0 --k 1 --gaba_T 180000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.05 run_logged.py --seed 0 --k 1 --gaba_T 900000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.1 run_logged.py --seed 0 --k 1 --gaba_T 1800000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.15 run_logged.py --seed 0 --k 1 --gaba_T 2700000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.25 run_logged.py --seed 0 --k 1 --gaba_T 4500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.35 run_logged.py --seed 0 --k 1 --gaba_T 6300000 --no_val --no_step_log --split_subdir CIFAR10_tune
+smap_k1_r0.8 run_logged.py --seed 0 --k 1 --gaba_T 14400000 --no_val --no_step_log --split_subdir CIFAR10_tune
