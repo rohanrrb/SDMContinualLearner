@@ -1,0 +1,51 @@
+Report updated with 0/16 new runs complete.
+Reusing 4 matching runs. Starting 16 missing settings.
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.01
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.05
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.5
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_0.5_tau_1
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_0.1_tau_1
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.1
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.1
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_1_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.5
+Starting runs/aux_loss_sensitivity/AUX-E3/lambda_2_tau_1
+Report updated with 6/16 new runs complete.
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.01
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.01
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_0.5_tau_1
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.05
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_0.01_tau_0.05
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.1
+Report updated with 6/16 new runs complete.
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_0.1_tau_1
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.5
+Report updated with 6/16 new runs complete.
+Report updated with 6/16 new runs complete.
+Report updated with 6/16 new runs complete.
+Report updated with 6/16 new runs complete.
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_1_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E3/lambda_2_tau_1
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_0.1_tau_1
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_0.5_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.5
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_1_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.05
+Starting runs/aux_loss_sensitivity/AUX-E4a/lambda_2_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.01
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_0.01_tau_0.1
+Report updated with 12/16 new runs complete.
+Report updated with 12/16 new runs complete.
+Report updated with 12/16 new runs complete.
+Report updated with 12/16 new runs complete.
+Report updated with 12/16 new runs complete.
+Report updated with 12/16 new runs complete.
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_2_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_0.5_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_1_tau_1
+Finished runs/aux_loss_sensitivity/AUX-E4a/lambda_0.1_tau_1
+Matplotlib is building the font cache; this may take a moment.
+Report updated with 16/16 new runs complete.
+Report updated with 16/16 new runs complete.
+Report updated with 16/16 new runs complete.
+Report updated with 16/16 new runs complete.

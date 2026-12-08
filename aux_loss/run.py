@@ -3,6 +3,7 @@ import argparse
 import base64
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 import time
@@ -128,13 +129,13 @@ def count_members(module, destination):
 
 
 def train_epoch(model, optimizer, features, labels, epoch, batches, updates, count_samples, after_update,
-                maturation, max_batches):
+                maturation, max_batches, collect_counts=True):
     module = model.sdm_module
     layer = module.top_k
     device = features.device
     losses = torch.zeros(5, device=device)
-    counts = torch.zeros(WIDTH, dtype=torch.int32, device=device)
-    memberships = torch.zeros_like(counts)
+    counts = torch.zeros(WIDTH, dtype=torch.int32, device=device) if collect_counts else None
+    memberships = torch.zeros_like(counts) if collect_counts else None
     total = 0
     model.train()
     for batch, indices in enumerate(batches):
@@ -158,8 +159,9 @@ def train_epoch(model, optimizer, features, labels, epoch, batches, updates, cou
         layer.steps.add_(1)
         updates += 1
         with torch.no_grad():
-            counts.add_((layer.post > 0).sum(dim=0, dtype=torch.int32))
-            count_members(layer, memberships)
+            if collect_counts:
+                counts.add_((layer.post > 0).sum(dim=0, dtype=torch.int32))
+                count_members(layer, memberships)
             value = auxiliary.detach() if auxiliary is not None else losses.new_zeros(())
             losses.add_(torch.stack((classification.detach(), value, value * coefficient, loss.detach(),
                                      (logits.detach().argmax(1) == y).float().mean())), alpha=len(y))
@@ -171,7 +173,9 @@ def train_epoch(model, optimizer, features, labels, epoch, batches, updates, cou
         if batch == 0 and after_update is not None:
             after_update(updates, counts.cpu().numpy(), memberships.cpu().numpy(), len(y))
     averages = (losses / total).cpu().tolist()
-    return updates, total, counts.cpu().numpy(), memberships.cpu().numpy(), dict(zip(
+    counts = counts.cpu().numpy() if collect_counts else None
+    memberships = memberships.cpu().numpy() if collect_counts else None
+    return updates, total, counts, memberships, dict(zip(
         ("classification_loss", "auxiliary_loss", "weighted_auxiliary_loss", "total_loss", "training_accuracy"),
         averages,
     ))
@@ -188,6 +192,10 @@ def parse_args():
     parser.add_argument("--tasks", type=int, default=5, choices=range(1, 6))
     parser.add_argument("--max-batches", type=int, default=0, help="smoke test only")
     parser.add_argument("--anneal-steps", type=int, default=0)
+    parser.add_argument("--coefficient", type=float, default=COEFFICIENT)
+    parser.add_argument("--temperature", type=float, default=TEMPERATURE)
+    parser.add_argument("--lightweight", action="store_true",
+                        help="skip training utilization and snapshot diagnostics; retain final overlap")
     parser.add_argument("--imagenet", type=Path, default=IMAGENET)
     parser.add_argument("--load-pretrain", type=Path)
     parser.add_argument("--resume", type=Path, help="resume an AUX checkpoint in a fresh output directory")
@@ -201,6 +209,12 @@ def parse_args():
         parser.error("annealed methods require a positive --anneal-steps; omit for other methods")
     if args.stage == "pretrained" and not (args.load_pretrain or args.resume):
         parser.error("pretrained CL requires --load-pretrain")
+    if not math.isfinite(args.coefficient) or args.coefficient < 0:
+        parser.error("coefficient must be finite and nonnegative")
+    if not math.isfinite(args.temperature) or args.temperature <= 0:
+        parser.error("temperature must be finite and positive")
+    if args.lightweight and args.stage == "pretrain":
+        parser.error("--lightweight is for continual-learning runs")
     if args.epochs < 1 or args.max_batches < 0:
         parser.error("epochs must be positive and max-batches nonnegative")
     return args
@@ -229,8 +243,9 @@ def main():
         test_features, test_labels = dataset(test_path)
     del features, labels
     evaluator = None if pretrain else Evaluation(F.normalize(F.relu(test_features)).to(device),
-                                                 test_labels.to(device), order, args.k)
-    model = build_model(method, args.k, device, pretrain, args.anneal_steps)
+                                                 test_labels.to(device), order, args.k, lightweight=args.lightweight)
+    model = build_model(method, args.k, device, pretrain, args.anneal_steps,
+                        coefficient=args.coefficient, temperature=args.temperature)
     if args.load_pretrain:
         transfer_pretraining(model, torch.load(args.load_pretrain, weights_only=False, map_location="cpu"),
                              args.experiment, args.k, args.anneal_steps)
@@ -241,8 +256,8 @@ def main():
         experiment=args.experiment, stage=args.stage, k=args.k, split=args.split, seed=args.seed,
         epochs_per_task=args.epochs, tasks=args.tasks if not pretrain else 1, batch_size=BATCH,
         max_batches=args.max_batches, device=str(device), torch_version=str(torch.__version__),
-        width=WIDTH, threshold=THRESHOLD if method.gaba else None, coefficient=COEFFICIENT if method.frequency else 0,
-        temperature=TEMPERATURE if method.frequency else None, beta=BETA if method.frequency == "ema" else None,
+        width=WIDTH, threshold=THRESHOLD if method.gaba else None, coefficient=args.coefficient if method.frequency else 0,
+        temperature=args.temperature if method.frequency else None, lightweight=args.lightweight, beta=BETA if method.frequency == "ema" else None,
         anneal_steps=args.anneal_steps, optimizer=model.params.opt, lr=model.params.lr,
         momentum=0.9 if pretrain else 0, gradient_clip=model.params.gradient_clip,
         split_classes=order, training_data_sha256=digest(train_path), test_data_sha256=digest(test_path),
@@ -266,7 +281,7 @@ def main():
     if args.resume:
         checkpoint = torch.load(args.resume, weights_only=False, map_location="cpu")
         keys = ("experiment", "stage", "k", "split", "seed", "epochs_per_task", "tasks", "anneal_steps",
-                "max_batches", "training_data_sha256", "test_data_sha256")
+                "max_batches", "training_data_sha256", "test_data_sha256", "coefficient", "temperature")
         if any(checkpoint["config"][key] != config[key] for key in keys):
             raise ValueError("Resume configuration differs from checkpoint")
         model.load_state_dict(checkpoint["model"])
@@ -311,7 +326,8 @@ def main():
         stage_start_step = checkpoint["config"].get("stage_start_step", 0)
     config["stage_start_step"] = stage_start_step
     atomic_json(args.output / "config.json", config)
-    save_checkpoint("initial", first_epoch)
+    if not args.lightweight:
+        save_checkpoint("initial", first_epoch)
     previous = None
     train_counts, train_members, examples = count_state
     tasks = 1 if pretrain else args.tasks
@@ -324,7 +340,7 @@ def main():
         for epoch in range(max(task * args.epochs, first_epoch), (task + 1) * args.epochs):
             in_task = epoch - task * args.epochs
             run_snapshot = None
-            if evaluator is not None:
+            if evaluator is not None and not args.lightweight:
                 def run_snapshot(name, step, completed_epoch, prior=previous):
                     return snapshot(args.output / "snapshots", name, model, evaluator, task, completed_epoch,
                                     step, count_state, prior, elapsed())
@@ -351,19 +367,20 @@ def main():
                            if sample_grad else None)
             updates, size, actual, selected, record = train_epoch(
                 model, optimizer, x, y, epoch, indices, updates, diagnostics if sample_grad else None,
-                after_first_update if evaluator is not None and in_task == 0 else None,
-                maturation, args.max_batches,
+                after_first_update if run_snapshot is not None and in_task == 0 else None,
+                maturation, args.max_batches, collect_counts=not args.lightweight,
             )
-            train_counts[task] += actual
-            train_members[task] += selected
-            examples[task] += size
-            epoch_stats = utilization_stats(actual, size, args.k)
             record.update(epoch=epoch+1, task=task, task_epoch=in_task+1, optimizer_steps=updates,
-                          runtime_seconds=elapsed(), training_epoch=epoch_stats,
-                          training_cumulative=utilization_stats(train_counts.sum(0), int(examples.sum()), args.k),
-                          training_task=utilization_stats(train_counts[task], int(examples[task]), args.k))
+                          runtime_seconds=elapsed())
+            if not args.lightweight:
+                train_counts[task] += actual
+                train_members[task] += selected
+                examples[task] += size
+                record.update(training_epoch=utilization_stats(actual, size, args.k),
+                              training_cumulative=utilization_stats(train_counts.sum(0), int(examples.sum()), args.k),
+                              training_task=utilization_stats(train_counts[task], int(examples[task]), args.k))
             if evaluator is not None:
-                evaluation, _ = evaluator.measure(model, task, update_best=True)
+                evaluation, _ = evaluator.measure(model, task, update_best=True, measure_activity=not args.lightweight)
                 record.update(evaluation)
             elif pretrain:
                 with torch.no_grad():
@@ -381,7 +398,7 @@ def main():
                     coefficient_quantiles=np.quantile(response, [0, .1, .25, .5, .75, .9, 1]).tolist(),
                 )
                 conditions = {
-                    "effective_topk": actual.sum() / size <= 2 * args.k,
+                    "effective_topk": not args.lightweight and actual.sum() / size <= 2 * args.k,
                     "half_inhibitory": record["gaba"]["inhibitory"] >= .5,
                     "half_matured": record["gaba"]["matured"] >= .5,
                     "95pct_matured": record["gaba"]["matured"] >= .95,
@@ -390,17 +407,21 @@ def main():
                 for name, condition in conditions.items():
                     if condition and name not in milestones:
                         milestones[name] = dict(epoch=epoch+1, optimizer_step=updates)
-            write_record(journal, record, (actual, selected))
-            if evaluator is not None and in_task == 0:
+            write_record(journal, record, None if args.lightweight else (actual, selected))
+            if run_snapshot is not None and in_task == 0:
                 run_snapshot(f"task_{task}_first_epoch", updates, epoch+1)
             if pretrain and (epoch + 1) % 10 == 0:
                 save_checkpoint("rolling", epoch + 1)
             if (epoch + 1) % 25 == 0 or epoch == first_epoch:
                 print(f"epoch {epoch+1} step {updates} accuracy {record['validation_accuracy']:.4f}", flush=True)
-        if evaluator is not None:
+        if evaluator is not None and not args.lightweight:
             run_snapshot(f"task_{task}_end", updates, (task + 1) * args.epochs)
             save_checkpoint(f"task_{task}", (task + 1) * args.epochs)
-    if evaluator is not None:
+    if args.lightweight:
+        summary, arrays = evaluator.measure(model, tasks - 1, overlap_only=True, measure_activity=False)
+        atomic_json(args.output / "snapshots/final.json", summary)
+        atomic_arrays(args.output / "snapshots/final.npz", **arrays)
+    elif evaluator is not None:
         run_snapshot("final", updates, tasks * args.epochs)
     if maturation is not None:
         arrays = [steps.detach().cpu().numpy() for _, steps in maturation]

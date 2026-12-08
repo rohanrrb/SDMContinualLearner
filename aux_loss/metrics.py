@@ -71,7 +71,7 @@ def placement(scores, addresses, centroids, labels, task_for_class, task):
 
 
 class Evaluation:
-    def __init__(self, features, labels, order, k):
+    def __init__(self, features, labels, order, k, lightweight=False):
         self.features = features
         self.labels = labels
         self.k = k
@@ -80,11 +80,13 @@ class Evaluation:
         self.task_labels = self.task_for_class[labels]
         self.class_masks = [labels == c for c in range(10)]
         self.task_masks = [self.task_labels == t for t in range(5)]
-        self.centroids = F.normalize(torch.stack([features[mask].mean(0) for mask in self.class_masks]))
+        if not lightweight:
+            self.centroids = F.normalize(torch.stack([features[mask].mean(0) for mask in self.class_masks]))
         self.best = np.full(5, -np.inf)
 
     @torch.no_grad()
-    def measure(self, model, task, detailed=False, update_best=False):
+    def measure(self, model, task, detailed=False, update_best=False, overlap_only=False,
+                measure_activity=True):
         module = model.sdm_module
         correct, acts, memberships, magnitudes, scores = [], [], [], [], []
         active_count = torch.zeros((), dtype=torch.int32, device=self.labels.device)
@@ -92,10 +94,12 @@ class Evaluation:
             raw = module.fc1(features)
             post, members = module.top_k.select(raw)
             correct.append(module.purkinje_layer(post).argmax(dim=1))
-            active = post > 0
-            active_count.add_(active.sum(dtype=torch.int32))
+            if measure_activity or detailed or overlap_only:
+                active = post > 0
+                active_count.add_(active.sum(dtype=torch.int32))
+                if detailed or overlap_only:
+                    acts.append(active)
             if detailed:
-                acts.append(active)
                 memberships.append(torch.zeros_like(post, dtype=torch.bool).scatter_(1, members, True))
                 magnitudes.append(post)
                 scores.append(raw)
@@ -107,8 +111,15 @@ class Evaluation:
         active = int(active_count) / (len(self.labels) * WIDTH)
         summary = dict(validation_accuracy=float(correct.float().mean()), task_accuracy=accuracy.tolist(),
                        seen_task_accuracy=float(accuracy[:task+1].mean()), forgetting=forgetting,
-                       mean_forgetting=float(np.mean(forgetting)) if forgetting else None,
-                       inference_population_active_fraction=active, inference_population_inactive_fraction=1-active)
+                       mean_forgetting=float(np.mean(forgetting)) if forgetting else None)
+        if measure_activity:
+            summary.update(inference_population_active_fraction=active,
+                           inference_population_inactive_fraction=1-active)
+        if overlap_only:
+            activities = torch.cat(acts)
+            counts = torch.stack([activities[mask].sum(0) for mask in self.task_masks]).cpu().numpy()
+            jac, weighted = overlaps(counts)
+            return summary, dict(eval_counts=counts, eval_jaccard=jac, eval_weighted_overlap=weighted)
         if not detailed:
             return summary, {}
         acts = torch.cat(acts)

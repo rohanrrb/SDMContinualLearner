@@ -34,11 +34,13 @@ BETA = 0.999
 
 
 class StudyTopK(Top_K):
-    def __init__(self, model, method, anneal_steps):
+    def __init__(self, model, method, anneal_steps, coefficient, temperature):
         params = model.params
         super().__init__(params, WIDTH, model.log_wandb, model.return_curr_ep)
         self.method = method
         self.anneal_steps = anneal_steps
+        self.coefficient = coefficient
+        self.temperature = temperature
         # The upstream GABA tensor is a plain attribute. Register it so device moves
         # and state_dict use the same state as the forward pass.
         counters = self.neuron_activation_counters
@@ -87,14 +89,15 @@ class StudyTopK(Top_K):
                 frequency = self.ema
             else:
                 frequency = batch_frequency
-        probability = (self.raw / TEMPERATURE).softmax(dim=1).mean(dim=0)
-        weight = COEFFICIENT
+        probability = (self.raw / self.temperature).softmax(dim=1).mean(dim=0)
+        weight = self.coefficient
         if self.method.annealed:
             weight *= max(0.0, 1 - step / self.anneal_steps)
         return WIDTH * torch.dot(frequency, probability), weight
 
 
-def build_model(method, k, device, pretrain=False, anneal_steps=0):
+def build_model(method, k, device, pretrain=False, anneal_steps=0,
+                coefficient=COEFFICIENT, temperature=TEMPERATURE):
     settings = dict(default_settings, **assign_model_params(ModelStyles.SDM))
     settings.update(
         device=device, input_size=256, output_size=1000 if pretrain else 10,
@@ -107,7 +110,7 @@ def build_model(method, k, device, pretrain=False, anneal_steps=0):
     )
     params = SimpleNamespace(**settings)
     model = SDM(params)
-    model.sdm_module.top_k = StudyTopK(model, method, anneal_steps)
+    model.sdm_module.top_k = StudyTopK(model, method, anneal_steps, coefficient, temperature)
     model.to(device)
     return model
 
@@ -119,6 +122,11 @@ def transfer_pretraining(model, checkpoint, method_name, k, anneal_steps):
         method_name, k, "pretrain", anneal_steps
     ):
         raise ValueError("Continual learning requires a matching AUX pretraining checkpoint")
+    layer = model.sdm_module.top_k
+    if layer.method.frequency and (meta.get("coefficient", COEFFICIENT), meta.get("temperature", TEMPERATURE)) != (
+        layer.coefficient, layer.temperature
+    ):
+        raise ValueError("Pretraining checkpoint has a different auxiliary coefficient or temperature")
     source = {key: value for key, value in checkpoint["model"].items() if "purkinje_layer" not in key}
     missing, unexpected = model.load_state_dict(source, strict=False)
     if missing != ["sdm_module.purkinje_layer.weight"] or unexpected:
