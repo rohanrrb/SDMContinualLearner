@@ -139,6 +139,58 @@ def write_csv(file, rows):
     temporary.replace(file)
 
 
+
+def complete_findings(groups):
+    result = []
+    for stage in ("nopre", "pretrained"):
+        for k in (1, 10):
+            methods = ("AUX-E1", "AUX-E2", "AUX-E3", "AUX-E4a", "AUX-E4b", "AUX-E5a", "AUX-E5b")
+            cells = {method: groups.get((method, stage, k), []) for method in methods}
+            if any(len(runs) != 5 for runs in cells.values()):
+                continue
+
+            def average(method, metric):
+                return statistics.mean(run[0][metric] for run in cells[method])
+
+            def delta(a, b, metric):
+                return average(a, metric) - average(b, metric)
+
+            best = max(methods[2:], key=lambda method: average(method, "accuracy"))
+            batch, cumulative, ema = "AUX-E3", "AUX-E4a", "AUX-E4b"
+            gaba, fixed = "AUX-E1", "AUX-E2"
+            result += [
+                f"### {stage}, k={k}", "",
+                f"- **Accuracy and forgetting.** {best} had the highest mean auxiliary accuracy. "
+                f"Its accuracy difference was {delta(best, fixed, 'accuracy'):+.3f} versus fixed Top-K and "
+                f"{delta(best, gaba, 'accuracy'):+.3f} versus GABA. Its forgetting difference versus GABA "
+                f"was {delta(best, gaba, 'forgetting'):+.3f}.",
+                f"- **Historical awareness.** With the coefficient held constant, cumulative usage changed "
+                f"accuracy by {delta(cumulative, batch, 'accuracy'):+.3f} and forgetting by "
+                f"{delta(cumulative, batch, 'forgetting'):+.3f} versus batch usage. "
+                f"The EMA differences were {delta(ema, batch, 'accuracy'):+.3f} and "
+                f"{delta(ema, batch, 'forgetting'):+.3f}, respectively.",
+                f"- **Annealing.** Compared with their constant-loss counterparts, annealing changed "
+                f"batch-wise accuracy and forgetting by {delta('AUX-E5a', batch, 'accuracy'):+.3f} and "
+                f"{delta('AUX-E5a', batch, 'forgetting'):+.3f}. The cumulative differences were "
+                f"{delta('AUX-E5b', cumulative, 'accuracy'):+.3f} and "
+                f"{delta('AUX-E5b', cumulative, 'forgetting'):+.3f}.",
+                f"- **Utilization.** Historical dead-neuron ratios were "
+                f"{average(gaba, 'dead'):.3f} for GABA, {average(fixed, 'dead'):.3f} for fixed Top-K, "
+                f"and {average(best, 'dead'):.3f} for {best}. On the fixed test set they were "
+                f"{average(gaba, 'test_inactive'):.3f}, {average(fixed, 'test_inactive'):.3f}, and "
+                f"{average(best, 'test_inactive'):.3f}.",
+                f"- **Placement and overlap.** The final fraction of addresses nearest a first-task class was "
+                f"{average(gaba, 'first_task_placement'):.3f} with GABA, "
+                f"{average(fixed, 'first_task_placement'):.3f} with fixed Top-K, and "
+                f"{average(best, 'first_task_placement'):.3f} with {best}. Mean best-address cosine on old-class "
+                f"examples was {average(gaba, 'coverage'):.3f}, {average(fixed, 'coverage'):.3f}, and "
+                f"{average(best, 'coverage'):.3f}, respectively. Final checkpoint weighted overlap was "
+                f"{average(gaba, 'eval_weighted_overlap'):.3f}, {average(fixed, 'eval_weighted_overlap'):.3f}, and "
+                f"{average(best, 'eval_weighted_overlap'):.3f}.",
+                "",
+            ]
+    return result
+
 def markdown(groups, root, links):
     rows = [run[0] for runs in groups.values() for run in runs]
     lines = ["## Main results", ""]
@@ -238,16 +290,7 @@ def markdown(groups, root, links):
     lines += [f"- [{label}]({path})" for label, path in links] if links else ["Plots will appear as runs complete."]
     lines += ["", "## Findings and limitations", "",
               "The paired tables test recovery versus fixed Top-K, comparisons with GABA, historical awareness and annealing. Read accuracy alongside forgetting, since an arm that learns a task poorly can also exhibit a small subsequent drop. The actual inference and whole-stream training sparsity table shows which comparisons operate at similar measured activity.", ""]
-    for k in (1, 10):
-        baseline = groups.get(("AUX-E1", "nopre", k), [])
-        fixed = groups.get(("AUX-E2", "nopre", k), [])
-        eligible = [(key, runs) for key, runs in groups.items() if key[1:] == ("nopre", k)
-                    and len(runs) == 5 and key[0] not in ("AUX-E1", "AUX-E2")]
-        if len(baseline) == len(fixed) == 5 and eligible:
-            key, winner = max(eligible, key=lambda item: statistics.mean(r[0]["accuracy"] for r in item[1]))
-            scores = [statistics.mean(r[0]["accuracy"] for r in runs) for runs in (winner, baseline, fixed)]
-            lines += [f"- At k={k}, {key[0]} leads the {len(eligible)} auxiliary arms with five completed splits "
-                      f"({scores[0]:.3f} mean final accuracy). GABA scored {scores[1]:.3f} and fixed Top-K scored {scores[2]:.3f}."]
+    lines += complete_findings(groups)
     lines += ["", "The requested matrix has no arm combining GABA with this exact raw-score softmax objective. Existing E5 experiments inform a different loss formulation. Split variation at seed 0 cannot establish equivalence or sensitivity to initialization."]
     if not any(r["stage"] == "pretrained" for r in rows):
         lines += ["The local ImageNet32 tensors needed for method-matched pretraining are unavailable, so the new comparisons cover random SDMLP initialization."]

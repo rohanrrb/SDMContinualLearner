@@ -1,0 +1,26 @@
+{
+  "1": {
+    "optimizer_steps": 37841,
+    "split_steps": [
+      32627,
+      38473,
+      38236,
+      23779,
+      37841
+    ],
+    "right_censored_splits": [],
+    "rule": "Median first training epoch with mean actual active neurons \u2264 2k; missing milestone capped at run end"
+  },
+  "10": {
+    "optimizer_steps": 9085,
+    "split_steps": [
+      8295,
+      7900,
+      10428,
+      9638,
+      9085
+    ],
+    "right_censored_splits": [],
+    "rule": "Median first training epoch with mean actual active neurons \u2264 2k; missing milestone capped at run end"
+  }
+}
