@@ -248,6 +248,7 @@ class SDMPlasticityLogger(pl.Callback):
         self.ep_stats = []
         self.log_time += time.perf_counter() - t0
 
+    WRITE_STEPS = True
     STEP_FIELDS = ["train_loss", "n_grad_neurons", "max_sim_mean", "topk_gap_mean", "n_active_mean",
                    "batch_unique_winners", "_bad_grad_mass", "_max_switched_active", "_max_active", "_correct", "_n"]
 
@@ -294,13 +295,15 @@ class SDMPlasticityLogger(pl.Callback):
             # Sanity 1 (top-k phase): per input, at most k fully-switched neurons are active.
             assert float(S[:, 7].max()) <= self.k, \
                 f"epoch {ep}: an input had {float(S[:, 7].max())} > k={self.k} active fully-switched neurons"
-            for row in S.tolist():
+            for row in (S.tolist() if self.WRITE_STEPS else []):
                 r = dict(type="step", step=self.global_step, epoch=ep, task=t, k_current=self.k)
                 for name, v in zip(self.STEP_FIELDS, row):
                     if not name.startswith("_"):
                         r[name] = int(v) if name in ("n_grad_neurons", "batch_unique_winners") else v
                 self._emit(r)
                 self.global_step += 1
+            if not self.WRITE_STEPS:
+                self.global_step += len(S)
             self.n_steps_logged += len(S)
             self.ep_correct = float(S[:, 9].sum())
             self.ep_n = float(S[:, 10].sum())

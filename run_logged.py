@@ -39,6 +39,11 @@ ap.add_argument("--opt", default="SGD")
 ap.add_argument("--run_id", default=None)
 ap.add_argument("--no_log", action="store_true", help="train without the logging callback (for A/B checks)")
 ap.add_argument("--save_final_weights", default=None)
+ap.add_argument("--n_tasks", type=int, default=5, help="train on the first n tasks only (tuning proxy runs)")
+ap.add_argument("--no_val", action="store_true",
+                help="no per-epoch validation pass: the repo's pass runs the test sets through the real forward, "
+                     "which increments the GABA counters; the logger's task-end evaluation is read-only either way")
+ap.add_argument("--no_step_log", action="store_true", help="do not write per-step records to metrics.jsonl")
 ap.add_argument("--split_subdir", default=None,
                 help="custom task order: folder under data/splits/ConvMixerEmbeddings/ with split_{train,test}_{0-4}.pt (e.g. CIFAR10_VehLast)")
 args = ap.parse_args()
@@ -53,7 +58,7 @@ if args.split_subdir is not None:
 
 extras = dict(
     num_workers=0,
-    epochs_to_train_for=5 * args.epochs_per_task,
+    epochs_to_train_for=args.n_tasks * args.epochs_per_task,
     epochs_per_dataset=args.epochs_per_task,
     classification=True,
     adversarial_attacks=False,
@@ -105,6 +110,8 @@ if not args.no_log:
                                             if args.load_path else None),
         torch_version=torch.__version__, pl_version=pl.__version__,
     )
+    if args.no_step_log:
+        SDMPlasticityLogger.WRITE_STEPS = False
     logger_cb = SDMPlasticityLogger(run_dir, model_params, cfg_extra, args.seed, split_dir,
                                     "data/ConvMixerEmbeddings/CIFAR10/all_data_test.pt",
                                     pretrained=args.load_path is not None)
@@ -115,6 +122,7 @@ trainer = pl.Trainer(
     logger=False,
     max_epochs=model_params.epochs_to_train_for,
     check_val_every_n_epoch=1,
+    limit_val_batches=0 if args.no_val else 1.0,
     num_sanity_val_steps=0,
     enable_progress_bar=False,
     gpus=None,

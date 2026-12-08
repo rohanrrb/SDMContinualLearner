@@ -1,0 +1,9 @@
+# E5 calibration of the aux-loss coefficient alpha: No-pretrain, k=10, s=500k, 2,000 epochs/task, 5 tasks,
+# ordinal tuning split (9,000 train / 1,000 held-out per task), no per-epoch validation pass. Score =
+# accuracy on held-out training images of all 10 classes after task 5. alpha=0 is plain SDMLP.
+e5cal_a0 run_logged.py --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_a0.01 run_variant.py --variant aux --alpha 0.01 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_a0.03 run_variant.py --variant aux --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_a0.1 run_variant.py --variant aux --alpha 0.1 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_a0.3 run_variant.py --variant aux --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_a1 run_variant.py --variant aux --alpha 1 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune

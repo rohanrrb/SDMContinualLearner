@@ -1,0 +1,136 @@
+tune_sdmlp_c00_ord run_logged.py --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c00_o15 run_logged.py --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c01_ord run_logged.py --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c01_o15 run_logged.py --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c02_ord run_logged.py --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c02_o15 run_logged.py --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c03_ord run_logged.py --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c03_o15 run_logged.py --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c04_ord run_logged.py --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c04_o15 run_logged.py --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c05_ord run_logged.py --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c05_o15 run_logged.py --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c06_ord run_logged.py --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c06_o15 run_logged.py --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c07_ord run_logged.py --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c07_o15 run_logged.py --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c08_ord run_logged.py --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c08_o15 run_logged.py --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c09_ord run_logged.py --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c09_o15 run_logged.py --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c10_ord run_logged.py --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c10_o15 run_logged.py --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c11_ord run_logged.py --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c11_o15 run_logged.py --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c12_ord run_logged.py --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c12_o15 run_logged.py --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c13_ord run_logged.py --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c13_o15 run_logged.py --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c14_ord run_logged.py --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c14_o15 run_logged.py --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c15_ord run_logged.py --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c15_o15 run_logged.py --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_sdmlp_c16_ord run_logged.py --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_sdmlp_c16_o15 run_logged.py --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c00_ord run_variant.py --variant maturation --beta 0.05 --U 90000 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c00_o15 run_variant.py --variant maturation --beta 0.05 --U 90000 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c01_ord run_variant.py --variant maturation --beta 0.16239 --U 33917 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c01_o15 run_variant.py --variant maturation --beta 0.16239 --U 33917 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c02_ord run_variant.py --variant maturation --beta 0.090422 --U 197316 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c02_o15 run_variant.py --variant maturation --beta 0.090422 --U 197316 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c03_ord run_variant.py --variant maturation --beta 0.014808 --U 100882 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c03_o15 run_variant.py --variant maturation --beta 0.014808 --U 100882 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c04_ord run_variant.py --variant maturation --beta 0.12351 --U 1925.66 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c04_o15 run_variant.py --variant maturation --beta 0.12351 --U 1925.66 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c05_ord run_variant.py --variant maturation --beta 0.18116 --U 39483.5 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c05_o15 run_variant.py --variant maturation --beta 0.18116 --U 39483.5 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c06_ord run_variant.py --variant maturation --beta 0.097594 --U 33124.9 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c06_o15 run_variant.py --variant maturation --beta 0.097594 --U 33124.9 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c07_ord run_variant.py --variant maturation --beta 0.028421 --U 1244.61 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c07_o15 run_variant.py --variant maturation --beta 0.028421 --U 1244.61 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c08_ord run_variant.py --variant maturation --beta 0.13567 --U 50532.1 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c08_o15 run_variant.py --variant maturation --beta 0.13567 --U 50532.1 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c09_ord run_variant.py --variant maturation --beta 0.021099 --U 180670 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c09_o15 run_variant.py --variant maturation --beta 0.021099 --U 180670 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c10_ord run_variant.py --variant maturation --beta 0.055395 --U 32035.5 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c10_o15 run_variant.py --variant maturation --beta 0.055395 --U 32035.5 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c11_ord run_variant.py --variant maturation --beta 0.032519 --U 5960.67 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c11_o15 run_variant.py --variant maturation --beta 0.032519 --U 5960.67 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c12_ord run_variant.py --variant maturation --beta 0.0061293 --U 19389.6 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c12_o15 run_variant.py --variant maturation --beta 0.0061293 --U 19389.6 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c13_ord run_variant.py --variant maturation --beta 0.11124 --U 15581.6 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c13_o15 run_variant.py --variant maturation --beta 0.11124 --U 15581.6 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c14_ord run_variant.py --variant maturation --beta 0.058623 --U 28295.7 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c14_o15 run_variant.py --variant maturation --beta 0.058623 --U 28295.7 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c15_ord run_variant.py --variant maturation --beta 0.17894 --U 310525 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c15_o15 run_variant.py --variant maturation --beta 0.17894 --U 310525 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_maturation_c16_ord run_variant.py --variant maturation --beta 0.012348 --U 49135.6 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_maturation_c16_o15 run_variant.py --variant maturation --beta 0.012348 --U 49135.6 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c00_ord run_variant.py --variant homeostatic --eta 0.0011127 --clip 0.1 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c00_o15 run_variant.py --variant homeostatic --eta 0.0011127 --clip 0.1 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c01_ord run_variant.py --variant homeostatic --eta 0.0001754 --clip 0.097758 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c01_o15 run_variant.py --variant homeostatic --eta 0.0001754 --clip 0.097758 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c02_ord run_variant.py --variant homeostatic --eta 0.0077349 --clip 0.044734 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c02_o15 run_variant.py --variant homeostatic --eta 0.0077349 --clip 0.044734 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c03_ord run_variant.py --variant homeostatic --eta 0.0035018 --clip 0.070243 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c03_o15 run_variant.py --variant homeostatic --eta 0.0035018 --clip 0.070243 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c04_ord run_variant.py --variant homeostatic --eta 0.011369 --clip 0.092336 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c04_o15 run_variant.py --variant homeostatic --eta 0.011369 --clip 0.092336 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c05_ord run_variant.py --variant homeostatic --eta 0.020322 --clip 0.038571 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c05_o15 run_variant.py --variant homeostatic --eta 0.020322 --clip 0.038571 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c06_ord run_variant.py --variant homeostatic --eta 0.00013136 --clip 0.050983 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c06_o15 run_variant.py --variant homeostatic --eta 0.00013136 --clip 0.050983 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c07_ord run_variant.py --variant homeostatic --eta 0.0059968 --clip 0.08624 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c07_o15 run_variant.py --variant homeostatic --eta 0.0059968 --clip 0.08624 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c08_ord run_variant.py --variant homeostatic --eta 0.013715 --clip 0.29546 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c08_o15 run_variant.py --variant homeostatic --eta 0.013715 --clip 0.29546 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c09_ord run_variant.py --variant homeostatic --eta 0.013559 --clip 0.03104 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c09_o15 run_variant.py --variant homeostatic --eta 0.013559 --clip 0.03104 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c10_ord run_variant.py --variant homeostatic --eta 0.0020389 --clip 0.14271 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c10_o15 run_variant.py --variant homeostatic --eta 0.0020389 --clip 0.14271 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c11_ord run_variant.py --variant homeostatic --eta 0.013308 --clip 0.029732 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c11_o15 run_variant.py --variant homeostatic --eta 0.013308 --clip 0.029732 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c12_ord run_variant.py --variant homeostatic --eta 0.0023186 --clip 0.023156 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c12_o15 run_variant.py --variant homeostatic --eta 0.0023186 --clip 0.023156 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c13_ord run_variant.py --variant homeostatic --eta 0.0048808 --clip 0.094381 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c13_o15 run_variant.py --variant homeostatic --eta 0.0048808 --clip 0.094381 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c14_ord run_variant.py --variant homeostatic --eta 0.000145 --clip 0.02721 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c14_o15 run_variant.py --variant homeostatic --eta 0.000145 --clip 0.02721 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c15_ord run_variant.py --variant homeostatic --eta 0.0014024 --clip 0.076213 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c15_o15 run_variant.py --variant homeostatic --eta 0.0014024 --clip 0.076213 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_homeostatic_c16_ord run_variant.py --variant homeostatic --eta 0.001518 --clip 0.28195 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_homeostatic_c16_o15 run_variant.py --variant homeostatic --eta 0.001518 --clip 0.28195 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c00_ord run_variant.py --variant neurogenesis --n0 400 --cohort 50 --every 70 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c00_o15 run_variant.py --variant neurogenesis --n0 400 --cohort 50 --every 70 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c01_ord run_variant.py --variant neurogenesis --n0 192 --cohort 20 --every 17 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c01_o15 run_variant.py --variant neurogenesis --n0 192 --cohort 20 --every 17 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c02_ord run_variant.py --variant neurogenesis --n0 598 --cohort 131 --every 14 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c02_o15 run_variant.py --variant neurogenesis --n0 598 --cohort 131 --every 14 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c03_ord run_variant.py --variant neurogenesis --n0 182 --cohort 73 --every 82 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c03_o15 run_variant.py --variant neurogenesis --n0 182 --cohort 73 --every 82 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c04_ord run_variant.py --variant neurogenesis --n0 249 --cohort 42 --every 92 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c04_o15 run_variant.py --variant neurogenesis --n0 249 --cohort 42 --every 92 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c05_ord run_variant.py --variant neurogenesis --n0 249 --cohort 177 --every 25 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c05_o15 run_variant.py --variant neurogenesis --n0 249 --cohort 177 --every 25 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c06_ord run_variant.py --variant neurogenesis --n0 126 --cohort 21 --every 12 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c06_o15 run_variant.py --variant neurogenesis --n0 126 --cohort 21 --every 12 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c07_ord run_variant.py --variant neurogenesis --n0 680 --cohort 70 --every 18 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c07_o15 run_variant.py --variant neurogenesis --n0 680 --cohort 70 --every 18 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c08_ord run_variant.py --variant neurogenesis --n0 108 --cohort 126 --every 30 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c08_o15 run_variant.py --variant neurogenesis --n0 108 --cohort 126 --every 30 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c09_ord run_variant.py --variant neurogenesis --n0 155 --cohort 34 --every 16 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c09_o15 run_variant.py --variant neurogenesis --n0 155 --cohort 34 --every 16 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c10_ord run_variant.py --variant neurogenesis --n0 116 --cohort 11 --every 10 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c10_o15 run_variant.py --variant neurogenesis --n0 116 --cohort 11 --every 10 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c11_ord run_variant.py --variant neurogenesis --n0 362 --cohort 27 --every 22 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c11_o15 run_variant.py --variant neurogenesis --n0 362 --cohort 27 --every 22 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c12_ord run_variant.py --variant neurogenesis --n0 260 --cohort 66 --every 21 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c12_o15 run_variant.py --variant neurogenesis --n0 260 --cohort 66 --every 21 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c13_ord run_variant.py --variant neurogenesis --n0 131 --cohort 75 --every 23 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c13_o15 run_variant.py --variant neurogenesis --n0 131 --cohort 75 --every 23 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c14_ord run_variant.py --variant neurogenesis --n0 581 --cohort 46 --every 190 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c14_o15 run_variant.py --variant neurogenesis --n0 581 --cohort 46 --every 190 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c15_ord run_variant.py --variant neurogenesis --n0 146 --cohort 15 --every 16 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c15_o15 run_variant.py --variant neurogenesis --n0 146 --cohort 15 --every 16 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune
+tune_neurogenesis_c16_ord run_variant.py --variant neurogenesis --n0 762 --cohort 77 --every 60 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_tune
+tune_neurogenesis_c16_o15 run_variant.py --variant neurogenesis --n0 762 --cohort 77 --every 60 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log --split_subdir CIFAR10_RandSeed_15_tune

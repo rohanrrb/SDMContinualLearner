@@ -247,6 +247,59 @@ set, so treat as an upper bound): Pretrain k=10 0.621 → 0.668 (k_read 200); No
 s=500k 0.545 → 0.583; No-pretrain k=10 s=5M 0.294 → 0.447; No-pretrain k=1 s=5M 0.560 → 0.583
 (k_read 20; larger k_read hurts).
 
+## Usage-weighted switch loss (E5, started 2026-12-08)
+
+**What is tested.** Whether a load-balancing loss of the Switch-Transformer kind can spread new tasks
+over less-used neurons without the failure of the homeostatic threshold (E4b, 0.421 vs 0.545). E4b's
+failure ("homeostatic trap"): a target firing rate is two-sided, so neurons silent on the current task
+(the old tasks' neurons) are made more excitable and recruited for the new task, which overwrites them.
+
+**Loss** (`run_variant.py --variant aux`). L = CE + α · Σ_i g(f_i) · P_i
+- P_i = batch mean of neuron i's post-activation. It is nonzero only for winners, so, as in plain
+  SDMLP, only winning neurons get a gradient (the logger's sanity check still holds).
+- f_i = N · u_i / Σ_j u_j, the neuron's share of usage (mean 1), with u_i = max(0, C_i − s): the
+  neuron's lifetime number of activations after its GABA switch, read from the GABA counter C_i that
+  SDMLP already keeps. Neurons still in the dense phase have u = 0.
+- g(f) = max(0, f − 1): one-sided. Only neurons used more than their fair share are pushed.
+
+Its gradient lowers an over-used winner's response to the current input, so that neuron loses the
+top-k competition for inputs it does not match clearly, and the next-best, less-used neuron wins.
+Nothing pulls silent neurons toward the data. Compared with the Switch Transformer
+(L = α N Σ f_i P_i): f is the lifetime share, not the share in this batch (a continual-learning batch
+holds only the current task, so a batch share would balance the current task over every neuron); P is
+the winners' activation mass (the top-k competition plays the router; there is no softmax over neurons);
+and the hinge replaces the softmax's implicit normalization so under-use is never rewarded.
+
+| ID | What | Runs |
+|---|---|---|
+| E5cal | α ∈ {0, 0.01, 0.03, 0.1, 0.3, 1}: No-pretrain, k=10, s=500k, 2,000 epochs/task, ordinal *tuning split* (9,000 train / 1,000 held-out training images per task), no validation pass. α picked by held-out accuracy after task 5; the test set is not read. | `e5cal_a{α}` (`scripts/e5_calib_jobs.txt`) |
+| E5 | Chosen α on all four grid cells (Pretrain / No-pretrain × k=10 / k=1), 5 orderings, the same protocol as sections 3–4 (test sets, per-epoch validation pass on) | `e5_aux_{pre,nopre}_k{10,1}[_splitS]` |
+| E5-abl | No-pretrain k=10, 5 orderings: (a) `--auxf batch` (Switch's in-batch f); (b) `--aux_sided two` (g = f − 1: under-used winners pulled toward the input) | `e5abl_batch_k10…`, `e5abl_two_k10…` |
+
+Predictions, written before the runs: E5 ≥ SDMLP on No-pretrain k=10 (the cell with pile-up onto
+task 1); little change at k=1 (one winner per input, little sharing). Ablation (b) moves toward E4b.
+
+## Tuning dependence, stage 1 (E6, started 2026-12-08)
+
+**What is tested.** How much each method depends on good hyperparameters. Methods: SDMLP,
+maturation, homeostatic, neurogenesis, aux (E5). Flyout is dropped (weakest, changes only the output rule).
+
+**Proxy run.** First 3 tasks, 200 epochs per task, 9,000 training images per task, no per-epoch
+validation pass (the GABA counters see training images only). Score = seen-class accuracy on the
+1,000 held-out training images per task after task 3. The CIFAR-10 test set is not read.
+Orderings: ordinal and seed 15 (`data/splits/ConvMixerEmbeddings/{CIFAR10,CIFAR10_RandSeed_15}_tune`,
+made by `scripts/make_tune_splits.py`, 500 images per class held out with seed 2026).
+
+**Configs.** Per method: c00 = the method's default translated to relative units, c01–c16 = random.
+k and the switch point are the same 16 draws for every method; every knob is log-uniform in relative
+units (ranges, conversions and defaults in the docstring of `scripts/make_tune_jobs.py`; resolved values
+in `runs/tune/configs.json`). k ∈ [1, 100]; switch point ρ ∈ [0.003, 1] with s = ρ · E · 9,000.
+Jobs: `scripts/tune_jobs.txt`, run by `scripts/run_jobs.sh`. Run ids `tune_<method>_c<j>_{ord,o15}`.
+
+**Read-outs** (computed on the proxy scores): median, 10th percentile, best − median, share of configs
+within 0.02 of best, variance share of config vs ordering, expected best after n = 1, 2, 4, 8, 16 configs.
+Stage 2 (full-length evaluation of the picks) follows from these.
+
 ## Earlier experiments
 
 ### E1b. Plasticity analysis of the E1 runs ("step 2")

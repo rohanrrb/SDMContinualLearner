@@ -21,6 +21,18 @@ Variants (theta is a buffer, not trained by backprop):
                more every --every epochs (fixed schedule, not tied to task boundaries). Unborn
                neurons output 0, get no gradient and are not counted; a newborn starts with
                GABA counter 0, i.e. excitatory, and goes through its own GABA switch.
+  aux        : theta = 0. Usage-weighted switch loss, a Switch-Transformer load-balancing loss adapted to
+               continual learning:   L = CE + alpha * sum_i g(f_i) * P_i
+                 P_i = mean over the batch of neuron i's post-activation (nonzero only for winners, so
+                       the gradient still reaches winning neurons only, as in plain SDMLP)
+                 f_i = N * u_i / sum_j u_j, the neuron's share of usage (mean 1);
+                       --auxf life : u_i = max(0, C_i - s), lifetime use since its GABA switch (default)
+                       --auxf batch: u_i = wins of switched neuron i in this batch (Switch Transformer's f)
+                 g(f) = max(0, f - 1) with --aux_sided one (default): only over-used neurons are pushed;
+                        f - 1 with --aux_sided two: under-used winners are also pulled toward the input.
+               The gradient pushes an over-used winner's response to the current input down, so it loses
+               the top-k competition for inputs it is not clearly best at, and the next-best (less-used)
+               neuron wins. Nothing pulls silent neurons toward the data (the homeostatic trap).
 
   .venv/bin/python run_variant.py --variant maturation --seed 0 --k 10 --gaba_T 500000 --run_id X
 """
@@ -33,8 +45,10 @@ import torch
 import torch.nn.functional as F
 
 VARIANT_ARGS = {"--variant": str, "--beta": float, "--U": float, "--eta": float, "--clip": float,
-                "--n0": int, "--cohort": int, "--every": int}
-DEFAULTS = {"--beta": 0.05, "--U": 1e6, "--eta": 1e-4, "--clip": 0.1, "--n0": 400, "--cohort": 50, "--every": 700}
+                "--n0": int, "--cohort": int, "--every": int,
+                "--alpha": float, "--auxf": str, "--aux_sided": str}
+DEFAULTS = {"--beta": 0.05, "--U": 1e6, "--eta": 1e-4, "--clip": 0.1, "--n0": 400, "--cohort": 50, "--every": 700,
+            "--alpha": 0.05, "--auxf": "life", "--aux_sided": "one"}
 
 # split our args from run_logged.py's
 argv, cfg = [sys.argv[0]], dict(DEFAULTS)
@@ -45,10 +59,12 @@ for a in it:
     else:
         argv.append(a)
 variant = cfg.get("--variant")
-VARIANTS = ("maturation", "homeostatic", "flyout", "neurogenesis")
+VARIANTS = ("maturation", "homeostatic", "flyout", "neurogenesis", "aux")
 assert variant in VARIANTS, "--variant " + "|".join(VARIANTS)
 BETA, U, ETA, CLIP = cfg["--beta"], cfg["--U"], cfg["--eta"], cfg["--clip"]
 N0, COHORT, EVERY = cfg["--n0"], cfg["--cohort"], cfg["--every"]
+ALPHA, AUXF, AUX_SIDED = cfg["--alpha"], cfg["--auxf"], cfg["--aux_sided"]
+assert AUXF in ("life", "batch") and AUX_SIDED in ("one", "two")
 
 import models.TopK_Act as tk  # noqa: E402
 import sdm_logging.callback as cb  # noqa: E402
@@ -112,6 +128,18 @@ def forward(self, x, k_dim=1, layer_ind=None):
         target = self.params.k_min / self.k_max
         switched = (gr >= 1).type_as(r)
         self.theta = torch.clamp(self.theta + ETA * (r - target) * switched, -CLIP, CLIP)
+    if variant == "aux" and self.training and torch.is_grad_enabled():
+        switched = (gr >= 1)
+        if AUXF == "life":
+            u = torch.clamp(self.neuron_activation_counters - self.linear_coef_threshold, min=0).float()
+        else:
+            u = (fired & switched).sum(0, keepdim=True).float()
+        tot = u.sum()
+        if tot > 0:
+            f = u.shape[1] * u / tot
+            g = F.relu(f - 1) if AUX_SIDED == "one" else f - 1
+            self._aux = ALPHA * (g.detach() * out.mean(0, keepdim=True)).sum()
+            self._aux_log = (self._aux_log[0] + float(self._aux), self._aux_log[1] + 1) if hasattr(self, "_aux_log") else (float(self._aux), 1)
     return out
 
 
@@ -150,6 +178,30 @@ if variant == "flyout":
     def compute_loss(self, logits, labels):
         return _orig_loss(self, TargetOnlyGrad.apply(logits) if torch.is_grad_enabled() else logits, labels)
     bm.BaseModel.compute_loss = compute_loss
+if variant == "aux":
+    _orig_loss2 = bm.BaseModel.compute_loss
+
+    def compute_loss_aux(self, logits, labels):
+        loss = _orig_loss2(self, logits, labels)
+        tk_mod = self.sdm_module.top_k
+        aux = getattr(tk_mod, "_aux", None)
+        if self.training and torch.is_grad_enabled() and aux is not None:
+            loss = loss + aux
+        tk_mod._aux = None
+        return loss
+    bm.BaseModel.compute_loss = compute_loss_aux
+
+    # print the mean aux-loss value once per epoch block, so runs can be checked from their logs
+    _orig_ep_end = bm.BaseModel.on_train_epoch_end
+
+    def on_train_epoch_end(self, *a):
+        tk_mod = self.sdm_module.top_k
+        if self.current_epoch % 50 == 0 and getattr(tk_mod, "_aux_log", None):
+            s_, n_ = tk_mod._aux_log
+            print(f"AUX epoch {self.current_epoch} mean_aux_loss {s_ / max(n_, 1):.5f}", flush=True)
+        tk_mod._aux_log = (0.0, 0)
+        return _orig_ep_end(self, *a)
+    bm.BaseModel.on_train_epoch_end = on_train_epoch_end
 import inspect  # noqa: E402
 assert list(inspect.signature(cb.readonly_forward).parameters) == ["model", "x"], "logger signature changed"
 cb.readonly_forward = readonly_forward
@@ -158,9 +210,11 @@ cb.readonly_forward = readonly_forward
 rid = argv[argv.index("--run_id") + 1] if "--run_id" in argv else None
 if rid:
     os.makedirs(os.path.join("runs", rid), exist_ok=True)
-    json.dump(dict(variant=variant, beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY, argv=sys.argv),
+    json.dump(dict(variant=variant, beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY,
+                   alpha=ALPHA, auxf=AUXF, aux_sided=AUX_SIDED, argv=sys.argv),
               open(os.path.join("runs", rid, "variant.json"), "w"), indent=1)
-print("VARIANT", variant, dict(beta=BETA, U=U, eta=ETA, clip=CLIP), flush=True)
+print("VARIANT", variant, dict(beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY,
+                              alpha=ALPHA, auxf=AUXF, aux_sided=AUX_SIDED), flush=True)
 
 sys.argv = argv
 runpy.run_path("run_logged.py", run_name="__main__")

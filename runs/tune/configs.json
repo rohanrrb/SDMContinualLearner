@@ -1,0 +1,529 @@
+{
+ "sdmlp_c00": {
+  "k": 10,
+  "rho": 0.025,
+  "s": 45000,
+  "command": "run_logged.py --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c01": {
+  "k": 18,
+  "rho": 0.5504056497553168,
+  "s": 990730,
+  "command": "run_logged.py --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c02": {
+  "k": 36,
+  "rho": 0.011099200267727972,
+  "s": 19979,
+  "command": "run_logged.py --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c03": {
+  "k": 4,
+  "rho": 0.47972314807350386,
+  "s": 863502,
+  "command": "run_logged.py --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c04": {
+  "k": 1,
+  "rho": 0.3539818351788192,
+  "s": 637167,
+  "command": "run_logged.py --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c05": {
+  "k": 39,
+  "rho": 0.045463660653802085,
+  "s": 81835,
+  "command": "run_logged.py --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c06": {
+  "k": 4,
+  "rho": 0.01512012263542776,
+  "s": 27216,
+  "command": "run_logged.py --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c07": {
+  "k": 3,
+  "rho": 0.03981024101560195,
+  "s": 71658,
+  "command": "run_logged.py --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c08": {
+  "k": 10,
+  "rho": 0.07473567473986557,
+  "s": 134524,
+  "command": "run_logged.py --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c09": {
+  "k": 98,
+  "rho": 0.29985490880747745,
+  "s": 539739,
+  "command": "run_logged.py --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c10": {
+  "k": 18,
+  "rho": 0.9378811153479316,
+  "s": 1688186,
+  "command": "run_logged.py --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c11": {
+  "k": 3,
+  "rho": 0.007608810880069221,
+  "s": 13696,
+  "command": "run_logged.py --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c12": {
+  "k": 17,
+  "rho": 0.003872412493674089,
+  "s": 6970,
+  "command": "run_logged.py --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c13": {
+  "k": 1,
+  "rho": 0.05972048355883535,
+  "s": 107497,
+  "command": "run_logged.py --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c14": {
+  "k": 9,
+  "rho": 0.6180510314765337,
+  "s": 1112492,
+  "command": "run_logged.py --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c15": {
+  "k": 18,
+  "rho": 0.05945354264018757,
+  "s": 107016,
+  "command": "run_logged.py --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "sdmlp_c16": {
+  "k": 10,
+  "rho": 0.012634887828498581,
+  "s": 22743,
+  "command": "run_logged.py --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c00": {
+  "k": 10,
+  "rho": 0.025,
+  "beta": 0.05,
+  "upsilon": 5.0,
+  "s": 45000,
+  "command": "run_variant.py --variant maturation --beta 0.05 --U 90000 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c01": {
+  "k": 18,
+  "rho": 0.5504056497553168,
+  "beta": 0.1623923931903275,
+  "upsilon": 1.0468201226766498,
+  "s": 990730,
+  "command": "run_variant.py --variant maturation --beta 0.16239 --U 33917 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c02": {
+  "k": 36,
+  "rho": 0.011099200267727972,
+  "beta": 0.09042225964764435,
+  "upsilon": 3.044993473499151,
+  "s": 19979,
+  "command": "run_variant.py --variant maturation --beta 0.090422 --U 197316 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c03": {
+  "k": 4,
+  "rho": 0.47972314807350386,
+  "beta": 0.014808191310543667,
+  "upsilon": 14.011394739383093,
+  "s": 863502,
+  "command": "run_variant.py --variant maturation --beta 0.014808 --U 100882 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c04": {
+  "k": 1,
+  "rho": 0.3539818351788192,
+  "beta": 0.12350691994134241,
+  "upsilon": 1.0698104806429714,
+  "s": 637167,
+  "command": "run_variant.py --variant maturation --beta 0.12351 --U 1925.66 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c05": {
+  "k": 39,
+  "rho": 0.045463660653802085,
+  "beta": 0.18115805262478152,
+  "upsilon": 0.5624431827196046,
+  "s": 81835,
+  "command": "run_variant.py --variant maturation --beta 0.18116 --U 39483.5 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c06": {
+  "k": 4,
+  "rho": 0.01512012263542776,
+  "beta": 0.09759390766521867,
+  "upsilon": 4.600684568271802,
+  "s": 27216,
+  "command": "run_variant.py --variant maturation --beta 0.097594 --U 33124.9 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c07": {
+  "k": 3,
+  "rho": 0.03981024101560195,
+  "beta": 0.028420860234092807,
+  "upsilon": 0.23048408191037853,
+  "s": 71658,
+  "command": "run_variant.py --variant maturation --beta 0.028421 --U 1244.61 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c08": {
+  "k": 10,
+  "rho": 0.07473567473986557,
+  "beta": 0.13567205580505265,
+  "upsilon": 2.8073401913165617,
+  "s": 134524,
+  "command": "run_variant.py --variant maturation --beta 0.13567 --U 50532.1 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c09": {
+  "k": 98,
+  "rho": 0.29985490880747745,
+  "beta": 0.0210992611833509,
+  "upsilon": 1.0242077791323394,
+  "s": 539739,
+  "command": "run_variant.py --variant maturation --beta 0.021099 --U 180670 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c10": {
+  "k": 18,
+  "rho": 0.9378811153479316,
+  "beta": 0.05539491422564951,
+  "upsilon": 0.9887507931586447,
+  "s": 1688186,
+  "command": "run_variant.py --variant maturation --beta 0.055395 --U 32035.5 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c11": {
+  "k": 3,
+  "rho": 0.007608810880069221,
+  "beta": 0.03251947065178083,
+  "upsilon": 1.1038279867431813,
+  "s": 13696,
+  "command": "run_variant.py --variant maturation --beta 0.032519 --U 5960.67 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c12": {
+  "k": 17,
+  "rho": 0.003872412493674089,
+  "beta": 0.0061292634402852035,
+  "upsilon": 0.633648478402506,
+  "s": 6970,
+  "command": "run_variant.py --variant maturation --beta 0.0061293 --U 19389.6 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c13": {
+  "k": 1,
+  "rho": 0.05972048355883535,
+  "beta": 0.11123545664877565,
+  "upsilon": 8.656430068713217,
+  "s": 107497,
+  "command": "run_variant.py --variant maturation --beta 0.11124 --U 15581.6 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c14": {
+  "k": 9,
+  "rho": 0.6180510314765337,
+  "beta": 0.05862263978841961,
+  "upsilon": 1.7466471430980495,
+  "s": 1112492,
+  "command": "run_variant.py --variant maturation --beta 0.058623 --U 28295.7 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c15": {
+  "k": 18,
+  "rho": 0.05945354264018757,
+  "beta": 0.1789447922883318,
+  "upsilon": 9.584103688664054,
+  "s": 107016,
+  "command": "run_variant.py --variant maturation --beta 0.17894 --U 310525 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "maturation_c16": {
+  "k": 10,
+  "rho": 0.012634887828498581,
+  "beta": 0.012347606456795486,
+  "upsilon": 2.729758169728485,
+  "s": 22743,
+  "command": "run_variant.py --variant maturation --beta 0.012348 --U 49135.6 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c00": {
+  "k": 10,
+  "rho": 0.025,
+  "eta_rel": 15.8,
+  "clip": 0.1,
+  "s": 45000,
+  "command": "run_variant.py --variant homeostatic --eta 0.0011127 --clip 0.1 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c01": {
+  "k": 18,
+  "rho": 0.5504056497553168,
+  "eta_rel": 2.490677318566652,
+  "clip": 0.097758165191875,
+  "s": 990730,
+  "command": "run_variant.py --variant homeostatic --eta 0.0001754 --clip 0.097758 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c02": {
+  "k": 36,
+  "rho": 0.011099200267727972,
+  "eta_rel": 109.83571744528976,
+  "clip": 0.04473373511307004,
+  "s": 19979,
+  "command": "run_variant.py --variant homeostatic --eta 0.0077349 --clip 0.044734 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c03": {
+  "k": 4,
+  "rho": 0.47972314807350386,
+  "eta_rel": 49.72550039295876,
+  "clip": 0.07024252291381956,
+  "s": 863502,
+  "command": "run_variant.py --variant homeostatic --eta 0.0035018 --clip 0.070243 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c04": {
+  "k": 1,
+  "rho": 0.3539818351788192,
+  "eta_rel": 161.43601741399087,
+  "clip": 0.09233630714904295,
+  "s": 637167,
+  "command": "run_variant.py --variant homeostatic --eta 0.011369 --clip 0.092336 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c05": {
+  "k": 39,
+  "rho": 0.045463660653802085,
+  "eta_rel": 288.5738624992442,
+  "clip": 0.038570696612860396,
+  "s": 81835,
+  "command": "run_variant.py --variant homeostatic --eta 0.020322 --clip 0.038571 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c06": {
+  "k": 4,
+  "rho": 0.01512012263542776,
+  "eta_rel": 1.865263061402634,
+  "clip": 0.05098333461078662,
+  "s": 27216,
+  "command": "run_variant.py --variant homeostatic --eta 0.00013136 --clip 0.050983 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c07": {
+  "k": 3,
+  "rho": 0.03981024101560195,
+  "eta_rel": 85.15473427555949,
+  "clip": 0.08624036710045446,
+  "s": 71658,
+  "command": "run_variant.py --variant homeostatic --eta 0.0059968 --clip 0.08624 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c08": {
+  "k": 10,
+  "rho": 0.07473567473986557,
+  "eta_rel": 194.75688579212218,
+  "clip": 0.2954572670914604,
+  "s": 134524,
+  "command": "run_variant.py --variant homeostatic --eta 0.013715 --clip 0.29546 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c09": {
+  "k": 98,
+  "rho": 0.29985490880747745,
+  "eta_rel": 192.5358673361788,
+  "clip": 0.03103993940050211,
+  "s": 539739,
+  "command": "run_variant.py --variant homeostatic --eta 0.013559 --clip 0.03104 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c10": {
+  "k": 18,
+  "rho": 0.9378811153479316,
+  "eta_rel": 28.951941789066257,
+  "clip": 0.14270936491296454,
+  "s": 1688186,
+  "command": "run_variant.py --variant homeostatic --eta 0.0020389 --clip 0.14271 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c11": {
+  "k": 3,
+  "rho": 0.007608810880069221,
+  "eta_rel": 188.96918434115855,
+  "clip": 0.029731855343185506,
+  "s": 13696,
+  "command": "run_variant.py --variant homeostatic --eta 0.013308 --clip 0.029732 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c12": {
+  "k": 17,
+  "rho": 0.003872412493674089,
+  "eta_rel": 32.92473189868936,
+  "clip": 0.023155952318189572,
+  "s": 6970,
+  "command": "run_variant.py --variant homeostatic --eta 0.0023186 --clip 0.023156 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c13": {
+  "k": 1,
+  "rho": 0.05972048355883535,
+  "eta_rel": 69.3075219884586,
+  "clip": 0.09438057771110642,
+  "s": 107497,
+  "command": "run_variant.py --variant homeostatic --eta 0.0048808 --clip 0.094381 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c14": {
+  "k": 9,
+  "rho": 0.6180510314765337,
+  "eta_rel": 2.058960755518103,
+  "clip": 0.02720980713972052,
+  "s": 1112492,
+  "command": "run_variant.py --variant homeostatic --eta 0.000145 --clip 0.02721 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c15": {
+  "k": 18,
+  "rho": 0.05945354264018757,
+  "eta_rel": 19.91476781106573,
+  "clip": 0.07621346249363493,
+  "s": 107016,
+  "command": "run_variant.py --variant homeostatic --eta 0.0014024 --clip 0.076213 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "homeostatic_c16": {
+  "k": 10,
+  "rho": 0.012634887828498581,
+  "eta_rel": 21.555332841316012,
+  "clip": 0.2819490177056849,
+  "s": 22743,
+  "command": "run_variant.py --variant homeostatic --eta 0.001518 --clip 0.28195 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c00": {
+  "k": 10,
+  "rho": 0.025,
+  "n0_frac": 0.4,
+  "cohort": 50,
+  "every_frac": 0.35,
+  "s": 45000,
+  "command": "run_variant.py --variant neurogenesis --n0 400 --cohort 50 --every 70 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c01": {
+  "k": 18,
+  "rho": 0.5504056497553168,
+  "n0_frac": 0.19159364357659325,
+  "cohort": 20,
+  "every_frac": 0.08625218785124918,
+  "s": 990730,
+  "command": "run_variant.py --variant neurogenesis --n0 192 --cohort 20 --every 17 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c02": {
+  "k": 36,
+  "rho": 0.011099200267727972,
+  "n0_frac": 0.5981618651909897,
+  "cohort": 131,
+  "every_frac": 0.06818798184455767,
+  "s": 19979,
+  "command": "run_variant.py --variant neurogenesis --n0 598 --cohort 131 --every 14 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c03": {
+  "k": 4,
+  "rho": 0.47972314807350386,
+  "n0_frac": 0.1824207081285381,
+  "cohort": 73,
+  "every_frac": 0.4086738306605835,
+  "s": 863502,
+  "command": "run_variant.py --variant neurogenesis --n0 182 --cohort 73 --every 82 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c04": {
+  "k": 1,
+  "rho": 0.3539818351788192,
+  "n0_frac": 0.2489817518357896,
+  "cohort": 42,
+  "every_frac": 0.45889177264698633,
+  "s": 637167,
+  "command": "run_variant.py --variant neurogenesis --n0 249 --cohort 42 --every 92 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c05": {
+  "k": 39,
+  "rho": 0.045463660653802085,
+  "n0_frac": 0.2491288823373901,
+  "cohort": 177,
+  "every_frac": 0.12635298355940808,
+  "s": 81835,
+  "command": "run_variant.py --variant neurogenesis --n0 249 --cohort 177 --every 25 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c06": {
+  "k": 4,
+  "rho": 0.01512012263542776,
+  "n0_frac": 0.12617471768105634,
+  "cohort": 21,
+  "every_frac": 0.059109853199625376,
+  "s": 27216,
+  "command": "run_variant.py --variant neurogenesis --n0 126 --cohort 21 --every 12 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c07": {
+  "k": 3,
+  "rho": 0.03981024101560195,
+  "n0_frac": 0.6803835907049565,
+  "cohort": 70,
+  "every_frac": 0.09002797918243,
+  "s": 71658,
+  "command": "run_variant.py --variant neurogenesis --n0 680 --cohort 70 --every 18 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c08": {
+  "k": 10,
+  "rho": 0.07473567473986557,
+  "n0_frac": 0.10794254647554857,
+  "cohort": 126,
+  "every_frac": 0.15196281267722833,
+  "s": 134524,
+  "command": "run_variant.py --variant neurogenesis --n0 108 --cohort 126 --every 30 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c09": {
+  "k": 98,
+  "rho": 0.29985490880747745,
+  "n0_frac": 0.15453503513017985,
+  "cohort": 34,
+  "every_frac": 0.081447355946181,
+  "s": 539739,
+  "command": "run_variant.py --variant neurogenesis --n0 155 --cohort 34 --every 16 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c10": {
+  "k": 18,
+  "rho": 0.9378811153479316,
+  "n0_frac": 0.11603477093840196,
+  "cohort": 11,
+  "every_frac": 0.051296639599957,
+  "s": 1688186,
+  "command": "run_variant.py --variant neurogenesis --n0 116 --cohort 11 --every 10 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c11": {
+  "k": 3,
+  "rho": 0.007608810880069221,
+  "n0_frac": 0.36160023371740846,
+  "cohort": 27,
+  "every_frac": 0.10787003049117595,
+  "s": 13696,
+  "command": "run_variant.py --variant neurogenesis --n0 362 --cohort 27 --every 22 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c12": {
+  "k": 17,
+  "rho": 0.003872412493674089,
+  "n0_frac": 0.25991071356648227,
+  "cohort": 66,
+  "every_frac": 0.10313701877369814,
+  "s": 6970,
+  "command": "run_variant.py --variant neurogenesis --n0 260 --cohort 66 --every 21 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c13": {
+  "k": 1,
+  "rho": 0.05972048355883535,
+  "n0_frac": 0.13061098549618755,
+  "cohort": 75,
+  "every_frac": 0.11570697099675688,
+  "s": 107497,
+  "command": "run_variant.py --variant neurogenesis --n0 131 --cohort 75 --every 23 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c14": {
+  "k": 9,
+  "rho": 0.6180510314765337,
+  "n0_frac": 0.5814892496226172,
+  "cohort": 46,
+  "every_frac": 0.9494740123025065,
+  "s": 1112492,
+  "command": "run_variant.py --variant neurogenesis --n0 581 --cohort 46 --every 190 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c15": {
+  "k": 18,
+  "rho": 0.05945354264018757,
+  "n0_frac": 0.14579033560345306,
+  "cohort": 15,
+  "every_frac": 0.0803863655932911,
+  "s": 107016,
+  "command": "run_variant.py --variant neurogenesis --n0 146 --cohort 15 --every 16 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "neurogenesis_c16": {
+  "k": 10,
+  "rho": 0.012634887828498581,
+  "n0_frac": 0.7621181520576331,
+  "cohort": 77,
+  "every_frac": 0.29965957063383797,
+  "s": 22743,
+  "command": "run_variant.py --variant neurogenesis --n0 762 --cohort 77 --every 60 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ }
+}
