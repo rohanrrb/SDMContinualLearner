@@ -28,6 +28,9 @@ Variants (theta is a buffer, not trained by backprop):
                  f_i = N * u_i / sum_j u_j, the neuron's share of usage (mean 1);
                        --auxf life : u_i = max(0, C_i - s), lifetime use since its GABA switch (default)
                        --auxf batch: u_i = wins of switched neuron i in this batch (Switch Transformer's f)
+                 --auxf cls  : class-conditional (E5 v4): for an input of class y, g_iy = o_iy / (o_iy + U) with
+                               o_iy = neuron i's lifetime post-switch wins on classes other than y (labels are
+                               used, task boundaries are not); idle neurons and neurons used for y are free
                  --auxf sat  : g = u_i / (u_i + U) (--auxU), replaces g(f) below: importance that saturates,
                                ~0 for idle neurons and ~1 for any established one (E5 v2, see EXPERIMENTS.md)
                  --aux_on threshold: the loss's gradient goes only to a per-neuron threshold theta (subtracted
@@ -70,7 +73,7 @@ N0, COHORT, EVERY = cfg["--n0"], cfg["--cohort"], cfg["--every"]
 ALPHA, AUXF, AUX_SIDED, AUXU = cfg["--alpha"], cfg["--auxf"], cfg["--aux_sided"], cfg["--auxU"]
 AUX_ON, AUX_BMAX = cfg["--aux_on"], cfg["--aux_bmax"]
 assert AUX_ON in ("weights", "threshold")
-assert AUXF in ("life", "batch", "sat") and AUX_SIDED in ("one", "two")
+assert AUXF in ("life", "batch", "sat", "cls") and AUX_SIDED in ("one", "two")
 
 import models.TopK_Act as tk  # noqa: E402
 import sdm_logging.callback as cb  # noqa: E402
@@ -134,7 +137,9 @@ def forward(self, x, k_dim=1, layer_ind=None):
         target = self.params.k_min / self.k_max
         switched = (gr >= 1).type_as(r)
         self.theta = torch.clamp(self.theta + ETA * (r - target) * switched, -CLIP, CLIP)
-    if variant == "aux" and self.training and torch.is_grad_enabled():
+    if variant == "aux" and AUXF == "cls" and self.training and torch.is_grad_enabled():
+        self._cls_out, self._cls_fired = out, (fired & (gr >= 1))
+    elif variant == "aux" and self.training and torch.is_grad_enabled():
         switched = (gr >= 1)
         if AUXF in ("life", "sat"):
             u = torch.clamp(self.neuron_activation_counters - self.linear_coef_threshold, min=0).float()
@@ -205,6 +210,19 @@ if variant == "aux":
     def compute_loss_aux(self, logits, labels):
         loss = _orig_loss2(self, logits, labels)
         tk_mod = self.sdm_module.top_k
+        if AUXF == "cls" and self.training and torch.is_grad_enabled() and getattr(tk_mod, "_cls_out", None) is not None:
+            out, fired = tk_mod._cls_out, tk_mod._cls_fired
+            tk_mod._cls_out = None
+            if not hasattr(tk_mod, "cls_use"):
+                tk_mod.register_buffer("cls_use", torch.zeros(self.params.nclasses, out.shape[1]))
+            with torch.no_grad():  # lifetime post-switch wins per (class, neuron)
+                tk_mod.cls_use.index_add_(0, labels, fired.float())
+                other = tk_mod.cls_use.sum(0, keepdim=True) - tk_mod.cls_use[labels]   # [B, N] use by classes != y_b
+                g = other / (other + AUXU)
+            aux = ALPHA * (g * out).sum(1).mean()
+            loss = loss + aux
+            v = float(aux)
+            tk_mod._aux_log = (tk_mod._aux_log[0] + v, tk_mod._aux_log[1] + 1) if getattr(tk_mod, "_aux_log", None) else (v, 1)
         aux = getattr(tk_mod, "_aux", None)
         if self.training and torch.is_grad_enabled() and aux is not None:
             loss = loss + aux

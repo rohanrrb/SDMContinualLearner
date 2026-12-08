@@ -1,0 +1,5 @@
+# E5 v4 calibration: class-conditional (--auxf cls), alpha x U. Protocol as E5cal.
+e5cal4_a0.03_U3e4 run_variant.py --variant aux --auxf cls --auxU 3e4 --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal4_a0.03_U3e5 run_variant.py --variant aux --auxf cls --auxU 3e5 --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal4_a0.3_U3e4 run_variant.py --variant aux --auxf cls --auxU 3e4 --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal4_a0.3_U3e5 run_variant.py --variant aux --auxf cls --auxU 3e5 --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune

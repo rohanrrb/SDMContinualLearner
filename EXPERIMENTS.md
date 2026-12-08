@@ -320,6 +320,15 @@ time too. Whether the gaps of 0.03–0.05 are real depends on seed noise, which 
 next, SDMLP with seeds 1 and 2 and maturation (the closest working analogue, +0.04 on test) under the
 same protocol (`scripts/e5_noise_jobs.txt`, also the two v1 ablations: batch f, two-sided).
 
+**E5 v4 (`--auxf cls`, queued 03:35 ahead of the grid).** v1–v3 fail because "less used" picks the previous
+task's young neurons. v4 makes the load class-conditional: for an input of class y,
+L_aux = α · mean_b Σ_i g_{i,y_b} · out_{b,i}, g_{i,y} = o_{i,y} / (o_{i,y} + U), where o_{i,y} = neuron i's
+lifetime post-switch wins on classes *other than* y (a 10 × N counter). An input is pushed away only from
+neurons established for other classes; idle neurons and neurons already used for its own class are free, so
+the previous task's neurons are protected even though they are young. Uses labels (available in training),
+not task boundaries. Calibration α ∈ {0.03, 0.3} × U ∈ {3·10⁴, 3·10⁵}, run ids `e5cal4_a{α}_U{U}`
+(`scripts/e5v4_calib_jobs.txt`). If it beats α = 0 beyond seed noise, it replaces v2 on the grid.
+
 **E5 grid (queued 03:24) despite the negative calibration**, because the grid is the agreed evaluation for
 every method and k = 1 or pre-training may behave differently: v2 α = 0.03, U = 3·10⁶, all four cells,
 5 orderings, the sections 3–4 protocol (`scripts/e5_grid_jobs.txt`, run ids `e5_aux_{nopre,pre}_k{10,1}[_splitS]`).
