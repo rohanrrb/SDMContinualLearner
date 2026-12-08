@@ -304,10 +304,31 @@ never to the weights. θ rises only while an established neuron keeps winning cu
 it loses them, so it grows just enough to hand marginal inputs to idle neurons. g = u/(u + 3·10⁵).
 Calibration α ∈ {0.1, 1} × b_max ∈ {0.03, 0.1}, run ids `e5cal3_a{α}_b{b_max}` (`scripts/e5v3_calib_jobs.txt`).
 
+**E5 v2/v3 calibration result: no setting beats α = 0 (0.626).** Held-out acc after task 5 (ordinal tuning
+split, seed 0; per-task final accuracies in brackets; α = 0: [0.84, 0.25, 0.20, 0.885, 0.96]):
+
+| version | setting | acc | per task |
+|---|---|---|---|
+| v2 weights, g = u/(u+U) | α 0.03, U 3·10⁴ / 3·10⁵ / 3·10⁶ | 0.540 / 0.580 / **0.592** | U 3·10⁶: [0.83, 0.22, 0.17, 0.77, 0.97] |
+| v2 | α 0.3, U 3·10⁴ / 3·10⁵ / 3·10⁶ | 0.198 / 0.202 / 0.261 | old tasks ≈ 0 |
+| v3 threshold, b_max 0.03 | α 0.1 / 1 | 0.537 / 0.573 | α 1: [0.83, 0.16, 0.15, 0.77, 0.96] |
+| v3, b_max 0.1 | α 0.1 / 1 | 0.204 / 0.199 | old tasks ≈ 0 |
+
+Every version, at every strength, loses mostly on the previous task (task 4: 0.885 → 0.77 at best), and
+strong settings erase all old tasks. A threshold that can reach 0.1 silences established neurons at test
+time too. Whether the gaps of 0.03–0.05 are real depends on seed noise, which has not been measured:
+next, SDMLP with seeds 1 and 2 and maturation (the closest working analogue, +0.04 on test) under the
+same protocol (`scripts/e5_noise_jobs.txt`, also the two v1 ablations: batch f, two-sided).
+
+**E5 grid (queued 03:24) despite the negative calibration**, because the grid is the agreed evaluation for
+every method and k = 1 or pre-training may behave differently: v2 α = 0.03, U = 3·10⁶, all four cells,
+5 orderings, the sections 3–4 protocol (`scripts/e5_grid_jobs.txt`, run ids `e5_aux_{nopre,pre}_k{10,1}[_splitS]`).
+Prediction from calibration: slightly below SDMLP in the No-pretrain k = 10 cell.
+
 ## Tuning dependence, stage 1 (E6, started 2026-12-08)
 
 **What is tested.** How much each method depends on good hyperparameters. Methods: SDMLP,
-maturation, homeostatic, neurogenesis, aux (E5). Flyout is dropped (weakest, changes only the output rule).
+maturation, homeostatic, neurogenesis, aux (E5 v2, `--auxf sat`; added 03:25 with its own α and U ranges). Flyout is dropped (weakest, changes only the output rule).
 
 **Proxy run.** First 3 tasks, 200 epochs per task, 9,000 training images per task, no per-epoch
 validation pass (the GABA counters see training images only). Score = seen-class accuracy on the
@@ -324,6 +345,16 @@ Jobs: `scripts/tune_jobs.txt`, run by `scripts/run_jobs.sh`. Run ids `tune_<meth
 **Read-outs** (computed on the proxy scores): median, 10th percentile, best − median, share of configs
 within 0.02 of best, variance share of config vs ordering, expected best after n = 1, 2, 4, 8, 16 configs.
 Stage 2 (full-length evaluation of the picks) follows from these.
+
+**E6 stage 3, proxy check (queued 02:45, before stage 1 finished).** Interim stage-1 scores favour a
+late switch (ρ ≈ 0.35–0.6, i.e. top-k in force only after a third to half of task 1). At full length that
+regime is the s = 5M one that scored 0.294 on test (ρ ≈ 0.25). If the proxy rewards it, tuning on the proxy
+picks configs that fail at full length. Check: the proxy's top configs plus two early-switch ones, run at
+full length (5 tasks × 2,000 epochs, ordinal tuning split, held-out score, relative knobs converted with
+E = 2,000): SDMLP c03, c04, c14, c08, c13; maturation c01, c03, c15; homeostatic c14 and its default c00.
+SDMLP's default at full length is `e5cal_a0` (0.626). Jobs `scripts/fullcheck_jobs.txt` (generator
+`scripts/make_fullcheck_jobs.py`), run ids `full_<method>_c<j>_ord`. Prediction: late-switch configs fall
+below the default at full length.
 
 ## Earlier experiments
 

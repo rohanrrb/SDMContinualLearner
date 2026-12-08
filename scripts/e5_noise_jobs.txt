@@ -1,0 +1,7 @@
+# Seed noise and matched comparisons on the E5cal protocol (ordinal tuning split, full length, held-out score)
+e5cal_a0_seed1 run_logged.py --seed 1 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_a0_seed2 run_logged.py --seed 2 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_matur_seed0 run_variant.py --variant maturation --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_matur_seed1 run_variant.py --variant maturation --seed 1 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_batch_a0.03 run_variant.py --variant aux --auxf batch --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal_two_a0.03 run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune

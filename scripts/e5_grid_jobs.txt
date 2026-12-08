@@ -1,0 +1,21 @@
+# E5 grid: v2 best calibration setting (alpha 0.03, U 3e6), sections 3-4 protocol (test sets, validation pass on)
+e5_aux_nopre_k10 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 10 --gaba_T 500000 
+e5_aux_nopre_k1 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 1 --gaba_T 500000 
+e5_aux_pre_k10 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k10_ImageNet32_s0.ckpt 
+e5_aux_pre_k1 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k1_ImageNet32_s0.ckpt --k 1 
+e5_aux_nopre_k10_split3 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 10 --gaba_T 500000 --split_seed 3
+e5_aux_nopre_k1_split3 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 1 --gaba_T 500000 --split_seed 3
+e5_aux_pre_k10_split3 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k10_ImageNet32_s0.ckpt --split_seed 3
+e5_aux_pre_k1_split3 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k1_ImageNet32_s0.ckpt --k 1 --split_seed 3
+e5_aux_nopre_k10_split15 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 10 --gaba_T 500000 --split_seed 15
+e5_aux_nopre_k1_split15 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 1 --gaba_T 500000 --split_seed 15
+e5_aux_pre_k10_split15 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k10_ImageNet32_s0.ckpt --split_seed 15
+e5_aux_pre_k1_split15 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k1_ImageNet32_s0.ckpt --k 1 --split_seed 15
+e5_aux_nopre_k10_split27 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 10 --gaba_T 500000 --split_seed 27
+e5_aux_nopre_k1_split27 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 1 --gaba_T 500000 --split_seed 27
+e5_aux_pre_k10_split27 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k10_ImageNet32_s0.ckpt --split_seed 27
+e5_aux_pre_k1_split27 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k1_ImageNet32_s0.ckpt --k 1 --split_seed 27
+e5_aux_nopre_k10_split97 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 10 --gaba_T 500000 --split_seed 97
+e5_aux_nopre_k1_split97 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --k 1 --gaba_T 500000 --split_seed 97
+e5_aux_pre_k10_split97 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k10_ImageNet32_s0.ckpt --split_seed 97
+e5_aux_pre_k1_split97 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --no_step_log --load_path pretrained/SDM_1K_k1_ImageNet32_s0.ckpt --k 1 --split_seed 97

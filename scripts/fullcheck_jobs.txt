@@ -1,0 +1,10 @@
+full_sdmlp_c03_ord run_logged.py --seed 0 --k 4 --gaba_T 8635017 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_sdmlp_c04_ord run_logged.py --seed 0 --k 1 --gaba_T 6371673 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_sdmlp_c14_ord run_logged.py --seed 0 --k 9 --gaba_T 11124919 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_sdmlp_c08_ord run_logged.py --seed 0 --k 10 --gaba_T 1345242 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_sdmlp_c13_ord run_logged.py --seed 0 --k 1 --gaba_T 1074969 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_maturation_c01_ord run_variant.py --variant maturation --beta 0.16239 --U 339170 --seed 0 --k 18 --gaba_T 9907302 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_maturation_c03_ord run_variant.py --variant maturation --beta 0.014808 --U 1.00882e+06 --seed 0 --k 4 --gaba_T 8635017 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_maturation_c15_ord run_variant.py --variant maturation --beta 0.17894 --U 3.10525e+06 --seed 0 --k 18 --gaba_T 1070164 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_homeostatic_c14_ord run_variant.py --variant homeostatic --eta 1.45e-05 --clip 0.02721 --seed 0 --k 9 --gaba_T 11124919 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune
+full_homeostatic_c00_ord run_variant.py --variant homeostatic --eta 0.00011127 --clip 0.1 --seed 0 --k 10 --gaba_T 450000 --epochs_per_task 2000 --no_val --no_step_log --split_subdir CIFAR10_tune

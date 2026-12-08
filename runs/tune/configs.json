@@ -525,5 +525,141 @@
   "every_frac": 0.29965957063383797,
   "s": 22743,
   "command": "run_variant.py --variant neurogenesis --n0 762 --cohort 77 --every 60 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c00": {
+  "k": 10,
+  "rho": 0.025,
+  "alpha": 0.03,
+  "u_rel": 16.7,
+  "s": 45000,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 300600 --alpha 0.03 --seed 0 --k 10 --gaba_T 45000 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c01": {
+  "k": 18,
+  "rho": 0.5504056497553168,
+  "alpha": 0.39148812791813603,
+  "u_rel": 59.62308593405599,
+  "s": 990730,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 1.93179e+06 --alpha 0.39149 --seed 0 --k 18 --gaba_T 990730 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c02": {
+  "k": 36,
+  "rho": 0.011099200267727972,
+  "alpha": 0.010526576877612024,
+  "u_rel": 1.1890652800085408,
+  "s": 19979,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 77051.4 --alpha 0.010527 --seed 0 --k 36 --gaba_T 19979 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c03": {
+  "k": 4,
+  "rho": 0.47972314807350386,
+  "alpha": 0.02650791640507761,
+  "u_rel": 91.33464786383486,
+  "s": 863502,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 657609 --alpha 0.026508 --seed 0 --k 4 --gaba_T 863502 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c04": {
+  "k": 1,
+  "rho": 0.3539818351788192,
+  "alpha": 0.2147392029107829,
+  "u_rel": 8.662404345560489,
+  "s": 637167,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 15592.3 --alpha 0.21474 --seed 0 --k 1 --gaba_T 637167 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c05": {
+  "k": 39,
+  "rho": 0.045463660653802085,
+  "alpha": 0.1271173699833894,
+  "u_rel": 148.4519488480944,
+  "s": 81835,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 1.04213e+07 --alpha 0.12712 --seed 0 --k 39 --gaba_T 81835 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c06": {
+  "k": 4,
+  "rho": 0.01512012263542776,
+  "alpha": 0.004409043351808111,
+  "u_rel": 20.599738877730907,
+  "s": 27216,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 148318 --alpha 0.004409 --seed 0 --k 4 --gaba_T 27216 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c07": {
+  "k": 3,
+  "rho": 0.03981024101560195,
+  "alpha": 0.24215653986279473,
+  "u_rel": 149.60471500142344,
+  "s": 71658,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 807865 --alpha 0.24216 --seed 0 --k 3 --gaba_T 71658 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c08": {
+  "k": 10,
+  "rho": 0.07473567473986557,
+  "alpha": 0.010713132088116474,
+  "u_rel": 14.150179823236517,
+  "s": 134524,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 254703 --alpha 0.010713 --seed 0 --k 10 --gaba_T 134524 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c09": {
+  "k": 98,
+  "rho": 0.29985490880747745,
+  "alpha": 0.025164720626449606,
+  "u_rel": 3.12620404713017,
+  "s": 539739,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 551462 --alpha 0.025165 --seed 0 --k 98 --gaba_T 539739 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c10": {
+  "k": 18,
+  "rho": 0.9378811153479316,
+  "alpha": 0.30989280454689555,
+  "u_rel": 23.957524078219617,
+  "s": 1688186,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 776224 --alpha 0.30989 --seed 0 --k 18 --gaba_T 1688186 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c11": {
+  "k": 3,
+  "rho": 0.007608810880069221,
+  "alpha": 0.07860143979092522,
+  "u_rel": 3.1380435066311025,
+  "s": 13696,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 16945.4 --alpha 0.078601 --seed 0 --k 3 --gaba_T 13696 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c12": {
+  "k": 17,
+  "rho": 0.003872412493674089,
+  "alpha": 0.17297255622744923,
+  "u_rel": 0.7591841257621355,
+  "s": 6970,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 23231 --alpha 0.17297 --seed 0 --k 17 --gaba_T 6970 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c13": {
+  "k": 1,
+  "rho": 0.05972048355883535,
+  "alpha": 0.848057070761895,
+  "u_rel": 15.879250236465111,
+  "s": 107497,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 28582.7 --alpha 0.84806 --seed 0 --k 1 --gaba_T 107497 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c14": {
+  "k": 9,
+  "rho": 0.6180510314765337,
+  "alpha": 0.0090601023867502,
+  "u_rel": 12.163337852440462,
+  "s": 1112492,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 197046 --alpha 0.0090601 --seed 0 --k 9 --gaba_T 1112492 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c15": {
+  "k": 18,
+  "rho": 0.05945354264018757,
+  "alpha": 0.189892404976404,
+  "u_rel": 148.9099633306016,
+  "s": 107016,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 4.82468e+06 --alpha 0.18989 --seed 0 --k 18 --gaba_T 107016 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
+ },
+ "aux_c16": {
+  "k": 10,
+  "rho": 0.012634887828498581,
+  "alpha": 0.4685835380463193,
+  "u_rel": 98.68485791121613,
+  "s": 22743,
+  "command": "run_variant.py --variant aux --auxf sat --auxU 1.77633e+06 --alpha 0.46858 --seed 0 --k 10 --gaba_T 22743 --epochs_per_task 200 --n_tasks 3 --no_val --no_step_log"
  }
 }

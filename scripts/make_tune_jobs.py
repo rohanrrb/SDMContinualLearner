@@ -20,7 +20,9 @@ come from its own RNG stream. All knobs are sampled log-uniformly in relative un
   neurogenesis n0_frac    [0.1, 0.8]     n0 = n0_frac * N; default 0.4
               cohort      [10, 200]      default 50
               every_frac  [0.05, 1]      every = every_frac * E epochs; default 0.35 (= 700 at 2,000)
-  aux         alpha       [0.003, 1]     default: calibrated (E5 calibration)
+  aux (v2)    alpha       [0.003, 1]     default 0.03 (E5 calibration)
+              u_rel       [0.5, 500]     U = u_rel * E * n * k / N  (--auxf sat --auxU U); default 16.7 (= 3e6 at
+                                         2,000 epochs x 9,000 images, k=10)
 """
 import argparse
 import json
@@ -30,7 +32,6 @@ import numpy as np
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--methods", default="sdmlp,maturation,homeostatic,neurogenesis")
-ap.add_argument("--aux_default_alpha", type=float, default=None)
 ap.add_argument("--out", default="scripts/tune_jobs.txt")
 args = ap.parse_args()
 
@@ -46,7 +47,7 @@ def logu(rng, lo, hi):
 common = np.random.default_rng(7)
 draws = [dict(k=int(min(100, max(1, round(logu(common, 1, 100))))), rho=logu(common, 0.003, 1)) for _ in range(NCFG)]
 DEFAULTS = dict(maturation=dict(beta=0.05, upsilon=5.0), homeostatic=dict(eta_rel=15.8, clip=0.1),
-                neurogenesis=dict(n0_frac=0.4, cohort=50, every_frac=0.35), sdmlp={}, aux=dict(alpha=args.aux_default_alpha))
+                neurogenesis=dict(n0_frac=0.4, cohort=50, every_frac=0.35), sdmlp={}, aux=dict(alpha=0.03, u_rel=16.7))
 
 
 def own(method, rng):
@@ -57,7 +58,7 @@ def own(method, rng):
     if method == "neurogenesis":
         return dict(n0_frac=logu(rng, 0.1, 0.8), cohort=int(round(logu(rng, 10, 200))), every_frac=logu(rng, 0.05, 1))
     if method == "aux":
-        return dict(alpha=logu(rng, 0.003, 1))
+        return dict(alpha=logu(rng, 0.003, 1), u_rel=logu(rng, 0.5, 500))
     return {}
 
 
@@ -75,7 +76,8 @@ def cmd(method, c):
         return (f"run_variant.py --variant neurogenesis --n0 {int(round(c['n0_frac'] * N))} --cohort {c['cohort']} "
                 f"--every {max(1, int(round(c['every_frac'] * E)))} {base}")
     if method == "aux":
-        return f"run_variant.py --variant aux --alpha {c['alpha']:.5g} {base}"
+        return (f"run_variant.py --variant aux --auxf sat --auxU {c['u_rel'] * E * NTRAIN * k / N:.6g} "
+                f"--alpha {c['alpha']:.5g} {base}")
 
 
 table, lines = {}, []
