@@ -1,0 +1,5 @@
+# E5 v3 calibration: router-only (--aux_on threshold), g = u/(u+3e5), alpha x bmax. Protocol as E5cal.
+e5cal3_a0.1_b0.03 run_variant.py --variant aux --auxf sat --auxU 3e5 --aux_on threshold --alpha 0.1 --aux_bmax 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal3_a0.1_b0.1 run_variant.py --variant aux --auxf sat --auxU 3e5 --aux_on threshold --alpha 0.1 --aux_bmax 0.1 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal3_a1_b0.03 run_variant.py --variant aux --auxf sat --auxU 3e5 --aux_on threshold --alpha 1 --aux_bmax 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal3_a1_b0.1 run_variant.py --variant aux --auxf sat --auxU 3e5 --aux_on threshold --alpha 1 --aux_bmax 0.1 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune

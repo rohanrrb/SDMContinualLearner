@@ -1,0 +1,8 @@
+# E5 v2 calibration: --auxf sat (g = u/(u+U)), alpha x U grid. Same protocol as E5cal (no-pre, k=10, s=500k,
+# 2k epochs/task, ordinal tuning split, no validation pass, scored on held-out training images).
+e5cal2_a0.03_U3e4 run_variant.py --variant aux --auxf sat --auxU 3e4 --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal2_a0.3_U3e4 run_variant.py --variant aux --auxf sat --auxU 3e4 --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal2_a0.03_U3e5 run_variant.py --variant aux --auxf sat --auxU 3e5 --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal2_a0.3_U3e5 run_variant.py --variant aux --auxf sat --auxU 3e5 --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal2_a0.03_U3e6 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.03 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune
+e5cal2_a0.3_U3e6 run_variant.py --variant aux --auxf sat --auxU 3e6 --alpha 0.3 --seed 0 --k 10 --gaba_T 500000 --no_val --no_step_log --split_subdir CIFAR10_tune

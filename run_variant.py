@@ -28,6 +28,10 @@ Variants (theta is a buffer, not trained by backprop):
                  f_i = N * u_i / sum_j u_j, the neuron's share of usage (mean 1);
                        --auxf life : u_i = max(0, C_i - s), lifetime use since its GABA switch (default)
                        --auxf batch: u_i = wins of switched neuron i in this batch (Switch Transformer's f)
+                 --auxf sat  : g = u_i / (u_i + U) (--auxU), replaces g(f) below: importance that saturates,
+                               ~0 for idle neurons and ~1 for any established one (E5 v2, see EXPERIMENTS.md)
+                 --aux_on threshold: the loss's gradient goes only to a per-neuron threshold theta (subtracted
+                               before top-k, clipped to [0, --aux_bmax]), never to the weights (E5 v3)
                  g(f) = max(0, f - 1) with --aux_sided one (default): only over-used neurons are pushed;
                         f - 1 with --aux_sided two: under-used winners are also pulled toward the input.
                The gradient pushes an over-used winner's response to the current input down, so it loses
@@ -46,9 +50,9 @@ import torch.nn.functional as F
 
 VARIANT_ARGS = {"--variant": str, "--beta": float, "--U": float, "--eta": float, "--clip": float,
                 "--n0": int, "--cohort": int, "--every": int,
-                "--alpha": float, "--auxf": str, "--aux_sided": str}
+                "--alpha": float, "--auxf": str, "--aux_sided": str, "--auxU": float, "--aux_on": str, "--aux_bmax": float}
 DEFAULTS = {"--beta": 0.05, "--U": 1e6, "--eta": 1e-4, "--clip": 0.1, "--n0": 400, "--cohort": 50, "--every": 700,
-            "--alpha": 0.05, "--auxf": "life", "--aux_sided": "one"}
+            "--alpha": 0.05, "--auxf": "life", "--aux_sided": "one", "--auxU": 1e5, "--aux_on": "weights", "--aux_bmax": 0.1}
 
 # split our args from run_logged.py's
 argv, cfg = [sys.argv[0]], dict(DEFAULTS)
@@ -63,8 +67,10 @@ VARIANTS = ("maturation", "homeostatic", "flyout", "neurogenesis", "aux")
 assert variant in VARIANTS, "--variant " + "|".join(VARIANTS)
 BETA, U, ETA, CLIP = cfg["--beta"], cfg["--U"], cfg["--eta"], cfg["--clip"]
 N0, COHORT, EVERY = cfg["--n0"], cfg["--cohort"], cfg["--every"]
-ALPHA, AUXF, AUX_SIDED = cfg["--alpha"], cfg["--auxf"], cfg["--aux_sided"]
-assert AUXF in ("life", "batch") and AUX_SIDED in ("one", "two")
+ALPHA, AUXF, AUX_SIDED, AUXU = cfg["--alpha"], cfg["--auxf"], cfg["--aux_sided"], cfg["--auxU"]
+AUX_ON, AUX_BMAX = cfg["--aux_on"], cfg["--aux_bmax"]
+assert AUX_ON in ("weights", "threshold")
+assert AUXF in ("life", "batch", "sat") and AUX_SIDED in ("one", "two")
 
 import models.TopK_Act as tk  # noqa: E402
 import sdm_logging.callback as cb  # noqa: E402
@@ -130,16 +136,31 @@ def forward(self, x, k_dim=1, layer_ind=None):
         self.theta = torch.clamp(self.theta + ETA * (r - target) * switched, -CLIP, CLIP)
     if variant == "aux" and self.training and torch.is_grad_enabled():
         switched = (gr >= 1)
-        if AUXF == "life":
+        if AUXF in ("life", "sat"):
             u = torch.clamp(self.neuron_activation_counters - self.linear_coef_threshold, min=0).float()
         else:
             u = (fired & switched).sum(0, keepdim=True).float()
         tot = u.sum()
-        if tot > 0:
+        g = None
+        if AUXF == "sat":  # saturating importance: ~0 for idle neurons, ~1 for any established one
+            g = u / (u + AUXU)
+        elif tot > 0:
             f = u.shape[1] * u / tot
             g = F.relu(f - 1) if AUX_SIDED == "one" else f - 1
-            self._aux = ALPHA * (g.detach() * out.mean(0, keepdim=True)).sum()
-            self._aux_log = (self._aux_log[0] + float(self._aux), self._aux_log[1] + 1) if hasattr(self, "_aux_log") else (float(self._aux), 1)
+        if g is not None:
+            g = g.detach()
+            if AUX_ON == "weights":
+                self._aux = ALPHA * (g * out.mean(0, keepdim=True)).sum()
+                val = float(self._aux)
+            else:
+                # router-only: the same loss, but its gradient goes to the per-neuron threshold theta only
+                # (the Switch loss trains the router, not the experts). d(out_bi)/d(theta_i) = -1 where active,
+                # so one SGD step at the run's lr is theta_i += lr * alpha * g_i * (wins_i / B).
+                with torch.no_grad():
+                    wins = fired.float().mean(0, keepdim=True)
+                    self.theta = torch.clamp(self.theta + self.params.lr * ALPHA * g * wins, 0, AUX_BMAX)
+                val = float(ALPHA * (g * out.detach().mean(0, keepdim=True)).sum())
+            self._aux_log = (self._aux_log[0] + val, self._aux_log[1] + 1) if hasattr(self, "_aux_log") else (val, 1)
     return out
 
 
@@ -211,10 +232,10 @@ rid = argv[argv.index("--run_id") + 1] if "--run_id" in argv else None
 if rid:
     os.makedirs(os.path.join("runs", rid), exist_ok=True)
     json.dump(dict(variant=variant, beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY,
-                   alpha=ALPHA, auxf=AUXF, aux_sided=AUX_SIDED, argv=sys.argv),
+                   alpha=ALPHA, auxf=AUXF, aux_sided=AUX_SIDED, auxU=AUXU, aux_on=AUX_ON, aux_bmax=AUX_BMAX, argv=sys.argv),
               open(os.path.join("runs", rid, "variant.json"), "w"), indent=1)
 print("VARIANT", variant, dict(beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY,
-                              alpha=ALPHA, auxf=AUXF, aux_sided=AUX_SIDED), flush=True)
+                              alpha=ALPHA, auxf=AUXF, aux_sided=AUX_SIDED, auxU=AUXU, aux_on=AUX_ON, aux_bmax=AUX_BMAX), flush=True)
 
 sys.argv = argv
 runpy.run_path("run_logged.py", run_name="__main__")

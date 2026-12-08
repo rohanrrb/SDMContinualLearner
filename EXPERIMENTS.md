@@ -279,6 +279,31 @@ and the hinge replaces the softmax's implicit normalization so under-use is neve
 Predictions, written before the runs: E5 ≥ SDMLP on No-pretrain k=10 (the cell with pile-up onto
 task 1); little change at k=1 (one winner per input, little sharing). Ablation (b) moves toward E4b.
 
+**E5cal result (v1, lifetime share f, hinge): the loss hurts, monotonically in α.** Held-out accuracy
+after task 5 (ordinal tuning split, seed 0): α = 0: 0.626 · 0.01: 0.603 · 0.03: 0.462 · 0.1: 0.448 ·
+0.3: 0.427 · 1: 0.211. Tasks 1–4 are identical across α (≈0.52 after task 4); the damage is all in
+task 5, which overwrites task 4 (0.885 → 0.39 at α = 0.03, 0.30) and task 1. Diagnosis from the task-3/4
+checkpoints: the previous task's neurons are *young*, so their lifetime share is low (median f 0.3–0.4)
+and they are never pushed, while the old hubs are (their drift during task 5 falls from 0.175 to 0.068).
+The loss therefore routes the new task onto the previous task's neurons. Low lifetime use marks a
+neuron as young, not free: a second form of the homeostatic trap. Not run on the grid.
+
+**E5 v2 (`--auxf sat`).** Same loss with g = u_i / (u_i + U): an importance that saturates (≈0 for a
+neuron that has barely fired since its switch, ≈1 for any established one) instead of a share relative
+to the mean, so every established neuron is protected and new data is pushed toward idle ones.
+Calibration α ∈ {0.03, 0.3} × U ∈ {3·10⁴, 3·10⁵, 3·10⁶} (post-switch use per neuron after task 4:
+median 2.3·10⁵, 99th percentile 1.5·10⁷), same protocol as E5cal, run ids `e5cal2_a{α}_U{U}`
+(`scripts/e5v2_calib_jobs.txt`). The grid and ablations use whichever version and setting is best here,
+and only if it beats α = 0 on the held-out score.
+
+**E5 v3 (`--aux_on threshold`), run alongside v2.** In the Switch Transformer the balancing loss trains
+the router, not the experts. In SDMLP the router and the stored keys are the same weights, so v1/v2 write
+into old neurons' keys. v3 sends the same loss's gradient only to a per-neuron threshold θ_i (subtracted
+before top-k; one SGD step at the run's lr: θ_i += lr · α · g_i · wins_i/B, clipped to [0, b_max]) and
+never to the weights. θ rises only while an established neuron keeps winning current inputs, and stops once
+it loses them, so it grows just enough to hand marginal inputs to idle neurons. g = u/(u + 3·10⁵).
+Calibration α ∈ {0.1, 1} × b_max ∈ {0.03, 0.1}, run ids `e5cal3_a{α}_b{b_max}` (`scripts/e5v3_calib_jobs.txt`).
+
 ## Tuning dependence, stage 1 (E6, started 2026-12-08)
 
 **What is tested.** How much each method depends on good hyperparameters. Methods: SDMLP,
@@ -430,6 +455,13 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | `scripts/e3de_launch.sh` | Driver for Pretrain 1k k=1 (E3d) and No-pretrain 1k k=1 (E3e); waits for the E3 batch to finish |
 | `run_variant.py`, `scripts/e4_queue.sh`, `scripts/e4_queue.txt` | E4 method variants (maturation, homeostatic, flyout, neurogenesis) and their queue |
 | `analysis/kanerva_readk.py` | E4e: accuracy of final checkpoints when reading with a different k |
+| `run_variant.py --variant aux` | E5 usage-weighted switch loss (`--alpha`, `--auxf life|batch`, `--aux_sided one|two`) |
+| `run_logged.py --n_tasks/--no_val/--no_step_log` | E6 proxy runs: first n tasks only; no per-epoch validation pass (counters see training images only); no per-step records |
+| `scripts/make_tune_splits.py` | Tuning splits: 500 held-out training images per class → `data/splits/ConvMixerEmbeddings/{CIFAR10,CIFAR10_RandSeed_15}_tune` |
+| `scripts/make_tune_jobs.py`, `scripts/tune_jobs.txt`, `runs/tune/configs.json` | E6 sweep: ranges and unit conversions (docstring), job list, resolved configs |
+| `scripts/queue.sh`, `scripts/run_one.sh`, `scripts/run_jobs.sh` | Job runners: `queue.sh P file` keeps P one-thread jobs running and re-reads the file, so jobs can be appended; finished runs are skipped |
+| `analysis/sparsity_dead.py`, `.md`, `.json`; `analysis/plots/plot_dead.py` | Population/lifetime sparsity, dead neurons, average accuracy A_T, forgetting F_T, BWT for finished runs (definitions in the .md) |
+| `analysis/tune_analysis.py` | E6 read-outs (median, p10, best − median, expected best of n, cross-ordering transfer) → `analysis/tune_stage1.json` |
 | `analysis/` | E1b outputs (`summary.json`, `readout.json`, `fig1-5`), plotting scripts in `analysis/plots/`, and the results page in `analysis/page/` |
 | `pretrained/SDM_1K_k10_ImageNet32_s0.ckpt`, `pretrained/*.log` | E1 pre-trained checkpoint (Lightning format, includes GABA counters) and pre-training logs |
 | `pretrained/SDM_1K_k10_ImageNet32_s0_ep50{,_noveh,_randctrl}.ckpt` | E2a/b/c 50-epoch checkpoints |
