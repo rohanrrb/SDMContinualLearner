@@ -899,6 +899,396 @@
       "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
       "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
       "path": "runs/aux_loss/nopre/AUX-E3/k10/ordinal/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 1,
+      "split": "15",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.3034000098705292,
+      "forgetting": 0.7334999975282699,
+      "population": 0.999,
+      "train_population": 0.999,
+      "dead": 0.045,
+      "near_dead": 0.199,
+      "task_overlap": 0.654780480519957,
+      "eval_overlap": 0.07590564819092674,
+      "weighted_overlap": 0.040914900000000004,
+      "eval_weighted_overlap": 0.7091000000000001,
+      "runtime": 396.61468483298086,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.23000000417232513,
+      "placement_after_task1": 0.2290000021457672,
+      "coverage": 0.5786994099617004,
+      "prior_used": 0.996291375,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k1/15/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 1,
+      "split": "27",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.29510000348091125,
+      "forgetting": 0.6081249816925265,
+      "population": 0.999,
+      "train_population": 0.9990000004,
+      "dead": 0.047,
+      "near_dead": 0.206,
+      "task_overlap": 0.5903970663898429,
+      "eval_overlap": 0.06945977461424722,
+      "weighted_overlap": 0.03456141456432913,
+      "eval_weighted_overlap": 0.46959999999999996,
+      "runtime": 406.4232117080246,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.21199999749660492,
+      "placement_after_task1": 0.2070000022649765,
+      "coverage": 0.5858344435691833,
+      "prior_used": 0.9960163741722483,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k1/27/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 1,
+      "split": "3",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.32339999079704285,
+      "forgetting": 0.7119999900460243,
+      "population": 0.999,
+      "train_population": 0.9990000002,
+      "dead": 0.048,
+      "near_dead": 0.186,
+      "task_overlap": 0.6257181344246596,
+      "eval_overlap": 0.08738055418424315,
+      "weighted_overlap": 0.042118759134309125,
+      "eval_weighted_overlap": 0.6142,
+      "runtime": 398.23975350003457,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.0010000000474974513,
+      "placement_after_task1": 0.0010000000474974513,
+      "coverage": 0.5882603526115417,
+      "prior_used": 0.88199625,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k1/3/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 1,
+      "split": "97",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.26350000500679016,
+      "forgetting": 0.699499983136775,
+      "population": 0.999,
+      "train_population": 0.9990000003,
+      "dead": 0.045,
+      "near_dead": 0.204,
+      "task_overlap": 0.6263805633278704,
+      "eval_overlap": 0.06954567001587554,
+      "weighted_overlap": 0.040024712253981125,
+      "eval_weighted_overlap": 0.6388,
+      "runtime": 408.1160162090091,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.04699999839067459,
+      "placement_after_task1": 0.04899999871850014,
+      "coverage": 0.583787739276886,
+      "prior_used": 0.9959511230125615,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k1/97/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 1,
+      "split": "ordinal",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.3075999915599823,
+      "forgetting": 0.49250000598840415,
+      "population": 0.999,
+      "train_population": 0.999,
+      "dead": 0.048,
+      "near_dead": 0.197,
+      "task_overlap": 0.5886434968509613,
+      "eval_overlap": 0.11311847446180619,
+      "weighted_overlap": 0.03251564999999999,
+      "eval_weighted_overlap": 0.4907,
+      "runtime": 395.29906008398393,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.2980000078678131,
+      "placement_after_task1": 0.3050000071525574,
+      "coverage": 0.5281386971473694,
+      "prior_used": 0.99787775,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k1/ordinal/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 10,
+      "split": "15",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.3174000084400177,
+      "forgetting": 0.8362500155344605,
+      "population": 0.99,
+      "train_population": 0.990000091,
+      "dead": 0.0,
+      "near_dead": 0.163,
+      "task_overlap": 0.9669207744459701,
+      "eval_overlap": 0.2405200651832077,
+      "weighted_overlap": 0.05464887853940661,
+      "eval_weighted_overlap": 0.7323550000000001,
+      "runtime": 395.88546454097377,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.2290000021457672,
+      "placement_after_task1": 0.23899999260902405,
+      "coverage": 0.5940842032432556,
+      "prior_used": 0.9999522495063049,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k10/15/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 10,
+      "split": "27",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.36309999227523804,
+      "forgetting": 0.758874992839992,
+      "population": 0.99,
+      "train_population": 0.9900000594,
+      "dead": 0.0,
+      "near_dead": 0.182,
+      "task_overlap": 0.9457092285111864,
+      "eval_overlap": 0.22888435799590953,
+      "weighted_overlap": 0.04510370196853071,
+      "eval_weighted_overlap": 0.5543250000000001,
+      "runtime": 396.06826145900413,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.20600000023841858,
+      "placement_after_task1": 0.22100000083446503,
+      "coverage": 0.6022687554359436,
+      "prior_used": 0.9998629612971688,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k10/27/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 10,
+      "split": "3",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.31150001287460327,
+      "forgetting": 0.8436250013910467,
+      "population": 0.99,
+      "train_population": 0.9900001056,
+      "dead": 0.0,
+      "near_dead": 0.161,
+      "task_overlap": 0.9554518292842312,
+      "eval_overlap": 0.2330920537276334,
+      "weighted_overlap": 0.05297761201908936,
+      "eval_weighted_overlap": 0.692635,
+      "runtime": 400.30398066702764,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.012000000104308128,
+      "placement_after_task1": 0.012000000104308128,
+      "coverage": 0.5926740765571594,
+      "prior_used": 0.9997649324982151,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k10/3/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 10,
+      "split": "97",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.304500013589859,
+      "forgetting": 0.8452499989653006,
+      "population": 0.9900002999999999,
+      "train_population": 0.9900000582,
+      "dead": 0.0,
+      "near_dead": 0.157,
+      "task_overlap": 0.9475047223474895,
+      "eval_overlap": 0.2348572434664608,
+      "weighted_overlap": 0.07434325019472778,
+      "eval_weighted_overlap": 0.6757449038211987,
+      "runtime": 389.5570991660352,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.057999998331069946,
+      "placement_after_task1": 0.06499999761581421,
+      "coverage": 0.5959800481796265,
+      "prior_used": 0.9998754870200788,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k10/97/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4a",
+      "k": 10,
+      "split": "ordinal",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.4000000059604645,
+      "forgetting": 0.71987499226816,
+      "population": 0.99,
+      "train_population": 0.9900000801,
+      "dead": 0.0,
+      "near_dead": 0.163,
+      "task_overlap": 0.9455340106718276,
+      "eval_overlap": 0.24512685925399733,
+      "weighted_overlap": 0.04685379015893477,
+      "eval_weighted_overlap": 0.50711,
+      "runtime": 438.5644442499615,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.30300000309944153,
+      "placement_after_task1": 0.31700000166893005,
+      "coverage": 0.5701555609703064,
+      "prior_used": 0.9999711999251198,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4a/k10/ordinal/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4b",
+      "k": 1,
+      "split": "15",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.3305000066757202,
+      "forgetting": 0.6998749924823642,
+      "population": 0.999,
+      "train_population": 0.9990000002,
+      "dead": 0.047,
+      "near_dead": 0.212,
+      "task_overlap": 0.6469743062432537,
+      "eval_overlap": 0.0791961233777708,
+      "weighted_overlap": 0.038100008515458514,
+      "eval_weighted_overlap": 0.6732,
+      "runtime": 362.8326926669688,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.23399999737739563,
+      "placement_after_task1": 0.23100000619888306,
+      "coverage": 0.5833510756492615,
+      "prior_used": 0.99614225,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4b/k1/15/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4b",
+      "k": 1,
+      "split": "3",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.35850000381469727,
+      "forgetting": 0.6644999927520985,
+      "population": 0.999,
+      "train_population": 0.9990000006,
+      "dead": 0.05,
+      "near_dead": 0.195,
+      "task_overlap": 0.6163539938888862,
+      "eval_overlap": 0.09133814577395863,
+      "weighted_overlap": 0.035616723465886235,
+      "eval_weighted_overlap": 0.5685999999999999,
+      "runtime": 349.1320584170171,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.0010000000474974513,
+      "placement_after_task1": 0.0010000000474974513,
+      "coverage": 0.5909126400947571,
+      "prior_used": 0.8830011916580959,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4b/k1/3/seed0"
+    },
+    {
+      "stage": "nopre",
+      "experiment": "AUX-E4b",
+      "k": 1,
+      "split": "ordinal",
+      "seed": 0,
+      "anneal_steps": 0,
+      "accuracy": 0.3490999937057495,
+      "forgetting": 0.5542499939911067,
+      "population": 0.999,
+      "train_population": 0.9990000004,
+      "dead": 0.048,
+      "near_dead": 0.186,
+      "task_overlap": 0.5902452174148274,
+      "eval_overlap": 0.09699435815879168,
+      "weighted_overlap": 0.03635896673173346,
+      "eval_weighted_overlap": 0.44279999999999997,
+      "runtime": 350.6176564160269,
+      "development_inactive": null,
+      "post_effective_inactive": null,
+      "post_full_inactive": null,
+      "final_maturity": null,
+      "first_task_placement": 0.29899999499320984,
+      "placement_after_task1": 0.30399999022483826,
+      "coverage": 0.5416925549507141,
+      "prior_used": 0.9978181215127431,
+      "initial_addresses": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+      "initial_output": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+      "path": "runs/aux_loss/nopre/AUX-E4b/k1/ordinal/seed0"
     }
   ],
   "cells": [
@@ -1379,6 +1769,246 @@
         "prior_used": {
           "mean": 0.9998769783951243,
           "sd": 8.384841886939749e-05
+        }
+      }
+    },
+    {
+      "experiment": "AUX-E4a",
+      "stage": "nopre",
+      "k": 1,
+      "splits": 5,
+      "metrics": {
+        "accuracy": {
+          "mean": 0.29860000014305116,
+          "sd": 0.022154791301924562
+        },
+        "forgetting": {
+          "mean": 0.6491249916784,
+          "sd": 0.09977779532235469
+        },
+        "population": {
+          "mean": 0.999,
+          "sd": 0.0
+        },
+        "train_population": {
+          "mean": 0.99900000018,
+          "sd": 1.788854530010307e-10
+        },
+        "dead": {
+          "mean": 0.0466,
+          "sd": 0.0015165750888103116
+        },
+        "near_dead": {
+          "mean": 0.1984,
+          "sd": 0.00782943165242535
+        },
+        "task_overlap": {
+          "mean": 0.6171839483026582,
+          "sd": 0.02785230559186745
+        },
+        "eval_overlap": {
+          "mean": 0.08308202429341977,
+          "sd": 0.018309592058219117
+        },
+        "weighted_overlap": {
+          "mean": 0.038027087190523876,
+          "sd": 0.004226658688294209
+        },
+        "eval_weighted_overlap": {
+          "mean": 0.58448,
+          "sd": 0.10168110443932052
+        },
+        "runtime": {
+          "mean": 400.9385452668066,
+          "sd": 5.902980058336235
+        },
+        "development_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "post_effective_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "post_full_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "first_task_placement": {
+          "mean": 0.15760000159498305,
+          "sd": 0.12715070082600005
+        },
+        "placement_after_task1": {
+          "mean": 0.15820000206585974,
+          "sd": 0.12804374534689267
+        },
+        "coverage": {
+          "mean": 0.5729441285133362,
+          "sd": 0.02529318476238744
+        },
+        "prior_used": {
+          "mean": 0.973626574436962,
+          "sd": 0.051228941181877395
+        }
+      }
+    },
+    {
+      "experiment": "AUX-E4a",
+      "stage": "nopre",
+      "k": 10,
+      "splits": 5,
+      "metrics": {
+        "accuracy": {
+          "mean": 0.3393000066280365,
+          "sd": 0.040970777160517446
+        },
+        "forgetting": {
+          "mean": 0.800775000199792,
+          "sd": 0.057820945016418795
+        },
+        "population": {
+          "mean": 0.99000006,
+          "sd": 1.3416407862902e-07
+        },
+        "train_population": {
+          "mean": 0.99000007886,
+          "sd": 2.0429586356349685e-08
+        },
+        "dead": {
+          "mean": 0.0,
+          "sd": 0.0
+        },
+        "near_dead": {
+          "mean": 0.1652,
+          "sd": 0.009705668446840739
+        },
+        "task_overlap": {
+          "mean": 0.9522241130521409,
+          "sd": 0.009163567090166917
+        },
+        "eval_overlap": {
+          "mean": 0.23649611592544176,
+          "sd": 0.0063815025502155925
+        },
+        "weighted_overlap": {
+          "mean": 0.05478544657613785,
+          "sd": 0.0116451916167697
+        },
+        "eval_weighted_overlap": {
+          "mean": 0.6324339807642397,
+          "sd": 0.09655480553655434
+        },
+        "runtime": {
+          "mean": 404.07585001660044,
+          "sd": 19.657620313707653
+        },
+        "development_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "post_effective_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "post_full_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "first_task_placement": {
+          "mean": 0.16160000078380107,
+          "sd": 0.12208726541037807
+        },
+        "placement_after_task1": {
+          "mean": 0.1707999985665083,
+          "sd": 0.12743311974817598
+        },
+        "coverage": {
+          "mean": 0.5910325288772583,
+          "sd": 0.012233007793821438
+        },
+        "prior_used": {
+          "mean": 0.9998853660493775,
+          "sd": 8.207414243006685e-05
+        }
+      }
+    },
+    {
+      "experiment": "AUX-E4b",
+      "stage": "nopre",
+      "k": 1,
+      "splits": 3,
+      "metrics": {
+        "accuracy": {
+          "mean": 0.34603333473205566,
+          "sd": 0.014249675711797216
+        },
+        "forgetting": {
+          "mean": 0.6395416597418565,
+          "sd": 0.07595293829985963
+        },
+        "population": {
+          "mean": 0.999,
+          "sd": 0.0
+        },
+        "train_population": {
+          "mean": 0.9990000004,
+          "sd": 2.000000165480742e-10
+        },
+        "dead": {
+          "mean": 0.04833333333333333,
+          "sd": 0.001527525231651948
+        },
+        "near_dead": {
+          "mean": 0.19766666666666666,
+          "sd": 0.01320353488022557
+        },
+        "task_overlap": {
+          "mean": 0.6178578391823224,
+          "sd": 0.028394428024276407
+        },
+        "eval_overlap": {
+          "mean": 0.08917620910350703,
+          "sd": 0.009093941277321283
+        },
+        "weighted_overlap": {
+          "mean": 0.03669189957102607,
+          "sd": 0.0012746801033855035
+        },
+        "eval_weighted_overlap": {
+          "mean": 0.5615333333333333,
+          "sd": 0.11536244333982068
+        },
+        "runtime": {
+          "mean": 354.1941358333376,
+          "sd": 7.517994977357509
+        },
+        "development_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "post_effective_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "post_full_inactive": {
+          "mean": null,
+          "sd": null
+        },
+        "first_task_placement": {
+          "mean": 0.17799999747270098,
+          "sd": 0.15669396682356823
+        },
+        "placement_after_task1": {
+          "mean": 0.17866666549040625,
+          "sd": 0.158133906623941
+        },
+        "coverage": {
+          "mean": 0.5719854235649109,
+          "sd": 0.026505428328430895
+        },
+        "prior_used": {
+          "mean": 0.958987187723613,
+          "sd": 0.06581113762034047
         }
       }
     }

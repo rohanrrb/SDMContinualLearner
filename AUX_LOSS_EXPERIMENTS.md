@@ -68,7 +68,7 @@ The fork additions are under [aux_loss/](aux_loss/). Run artifacts are organized
 
 ## Main results
 
-30/70 full no-pretrain split runs available.
+43/70 full no-pretrain split runs available.
 Each completed cell is mean ± sample SD over the five class orderings at initialization seed 0. Cells in progress show their current count. Smoke runs are excluded.
 
 | Experiment | Training | k | Splits | Final accuracy | Mean forgetting | Final inference inactive fraction | Historical dead ratio | Historical near-dead ratio | Mean training Jaccard | Runtime (s) |
@@ -79,6 +79,9 @@ Each completed cell is mean ± sample SD over the five class orderings at initia
 | AUX-E2 | nopre | 10 | 5/5 | 0.345 ± 0.042 | 0.794 ± 0.060 | 0.990 ± 0.000 | 0.000 ± 0.000 | 0.176 ± 0.014 | 0.946 ± 0.007 | 364.3 ± 16.6 |
 | AUX-E3 | nopre | 1 | 5/5 | 0.325 ± 0.025 | 0.601 ± 0.101 | 0.999 ± 0.000 | 0.046 ± 0.001 | 0.187 ± 0.009 | 0.616 ± 0.024 | 366.9 ± 6.4 |
 | AUX-E3 | nopre | 10 | 5/5 | 0.351 ± 0.042 | 0.786 ± 0.059 | 0.990 ± 0.000 | 0.000 ± 0.000 | 0.159 ± 0.011 | 0.950 ± 0.009 | 419.0 ± 1.7 |
+| AUX-E4a | nopre | 1 | 5/5 | 0.299 ± 0.022 | 0.649 ± 0.100 | 0.999 ± 0.000 | 0.047 ± 0.002 | 0.198 ± 0.008 | 0.617 ± 0.028 | 400.9 ± 5.9 |
+| AUX-E4a | nopre | 10 | 5/5 | 0.339 ± 0.041 | 0.801 ± 0.058 | 0.990 ± 0.000 | 0.000 ± 0.000 | 0.165 ± 0.010 | 0.952 ± 0.009 | 404.1 ± 19.7 |
+| AUX-E4b | nopre | 1 | 3/5 | 0.346 ± 0.014 | 0.640 ± 0.076 | 0.999 ± 0.000 | 0.048 ± 0.002 | 0.198 ± 0.013 | 0.618 ± 0.028 | 354.2 ± 7.5 |
 
 [Per-split raw summary](runs/aux_loss/split_results.csv) · [Machine-readable summary](runs/aux_loss/summary.json)
 
@@ -90,6 +93,9 @@ Each completed cell is mean ± sample SD over the five class orderings at initia
 | AUX-E2 | nopre | 10 | 0.4067 | 0.3131 | 0.3238 | 0.3688 | 0.3104 |
 | AUX-E3 | nopre | 1 | 0.3308 | 0.3578 | 0.3352 | 0.3084 | 0.2922 |
 | AUX-E3 | nopre | 10 | 0.4096 | 0.3241 | 0.3240 | 0.3815 | 0.3167 |
+| AUX-E4a | nopre | 1 | 0.3076 | 0.3234 | 0.3034 | 0.2951 | 0.2635 |
+| AUX-E4a | nopre | 10 | 0.4000 | 0.3115 | 0.3174 | 0.3631 | 0.3045 |
+| AUX-E4b | nopre | 1 | 0.3491 | 0.3585 | 0.3305 | — | — |
 
 Recorded nopre initialization hashes agree for addresses and output weights.
 
@@ -105,6 +111,9 @@ Training population fractions are based on actual positive post-inhibition activ
 | AUX-E2 | nopre | 10 | 0.990000 ± 0.000000 | 0.990000 ± 0.000000 | — | — | — |
 | AUX-E3 | nopre | 1 | 0.999000 ± 0.000000 | 0.999000 ± 0.000000 | — | — | — |
 | AUX-E3 | nopre | 10 | 0.990000 ± 0.000000 | 0.990000 ± 0.000000 | — | — | — |
+| AUX-E4a | nopre | 1 | 0.999000 ± 0.000000 | 0.999000 ± 0.000000 | — | — | — |
+| AUX-E4a | nopre | 10 | 0.990000 ± 0.000000 | 0.990000 ± 0.000000 | — | — | — |
+| AUX-E4b | nopre | 1 | 0.999000 ± 0.000000 | 0.999000 ± 0.000000 | — | — | — |
 
 For GABA, the development phase ends at the first epoch averaging at most 2k active neurons. The strictly fully matured phase requires every coefficient to reach +1. Missing phase values indicate insufficient training after that milestone.
 
@@ -121,14 +130,20 @@ The differences below are paired within the same split. Positive accuracy differ
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AUX-E3 − AUX-E2 | nopre | 1 | 5 | -0.003 ± 0.004 | 0.015 ± 0.009 | -0.008 ± 0.002 | 0.003 ± 0.004 | -0.000 ± 0.001 |
 | AUX-E3 − AUX-E1 | nopre | 1 | 5 | -0.408 ± 0.022 | 0.510 ± 0.122 | 0.046 ± 0.001 | 0.369 ± 0.091 | -0.026 ± 0.049 |
+| AUX-E4a − AUX-E1 | nopre | 1 | 5 | -0.435 ± 0.025 | 0.558 ± 0.130 | 0.047 ± 0.002 | 0.404 ± 0.094 | -0.026 ± 0.051 |
+| AUX-E4b − AUX-E1 | nopre | 1 | 3 | -0.395 ± 0.007 | 0.535 ± 0.118 | 0.048 ± 0.002 | 0.373 ± 0.114 | -0.041 ± 0.066 |
+| AUX-E4a − AUX-E3 | nopre | 1 | 5 | -0.026 ± 0.008 | 0.048 ± 0.041 | 0.001 ± 0.001 | 0.036 ± 0.013 | -0.001 ± 0.003 |
+| AUX-E4b − AUX-E3 | nopre | 1 | 3 | 0.005 ± 0.012 | 0.021 ± 0.038 | 0.002 ± 0.001 | 0.001 ± 0.008 | -0.001 ± 0.003 |
 | AUX-E3 − AUX-E2 | nopre | 10 | 5 | 0.007 ± 0.005 | -0.008 ± 0.006 | 0.000 ± 0.000 | -0.015 ± 0.045 | -0.000 ± 0.000 |
 | AUX-E3 − AUX-E1 | nopre | 10 | 5 | -0.352 ± 0.070 | 0.521 ± 0.104 | 0.000 ± 0.000 | 0.375 ± 0.083 | -0.000 ± 0.000 |
+| AUX-E4a − AUX-E1 | nopre | 10 | 5 | -0.364 ± 0.072 | 0.536 ± 0.106 | 0.000 ± 0.000 | 0.389 ± 0.092 | -0.000 ± 0.000 |
+| AUX-E4a − AUX-E3 | nopre | 10 | 5 | -0.012 ± 0.004 | 0.015 ± 0.005 | 0.000 ± 0.000 | 0.014 ± 0.019 | 0.000 ± 0.000 |
 
 ## Gradient and interference analysis
 
 Historical overlap compares activities recorded at different stages during training. Checkpoint overlap compares the same fixed test images under common weights. Their unweighted and frequency-weighted versions are available in the split summaries and snapshot arrays.
 
-Across the 30 available runs, final checkpoint weighted overlap and forgetting have Pearson r=0.971. This descriptive correlation pools methods and k settings.
+Across the 43 available runs, final checkpoint weighted overlap and forgetting have Pearson r=0.961. This descriptive correlation pools methods and k settings.
 
 ## Neuron placement analysis
 
@@ -142,6 +157,9 @@ Nearest-class assignment uses cosine similarity to normalized fixed-set class ce
 | AUX-E2 | nopre | 10 | 0.166 ± 0.125 | 0.158 ± 0.118 | 0.593 ± 0.008 | 1.000 ± 0.000 |
 | AUX-E3 | nopre | 1 | 0.159 ± 0.129 | 0.159 ± 0.128 | 0.580 ± 0.021 | 0.974 ± 0.049 |
 | AUX-E3 | nopre | 10 | 0.172 ± 0.128 | 0.163 ± 0.123 | 0.591 ± 0.014 | 1.000 ± 0.000 |
+| AUX-E4a | nopre | 1 | 0.158 ± 0.128 | 0.158 ± 0.127 | 0.573 ± 0.025 | 0.974 ± 0.051 |
+| AUX-E4a | nopre | 10 | 0.171 ± 0.127 | 0.162 ± 0.122 | 0.591 ± 0.012 | 1.000 ± 0.000 |
+| AUX-E4b | nopre | 1 | 0.179 ± 0.158 | 0.178 ± 0.157 | 0.572 ± 0.027 | 0.959 ± 0.066 |
 
 ## Visualizations
 
@@ -151,8 +169,8 @@ Plots will appear as runs complete.
 
 The paired tables test recovery versus fixed Top-K, comparisons with GABA, historical awareness and annealing. Read accuracy alongside forgetting, since an arm that learns a task poorly can also exhibit a small subsequent drop. The actual inference and whole-stream training sparsity table shows which comparisons operate at similar measured activity.
 
-- At k=1, AUX-E3 leads the 1 auxiliary arms with five completed splits (0.325 mean final accuracy). GABA scored 0.733 and fixed Top-K scored 0.328.
-- At k=10, AUX-E3 leads the 1 auxiliary arms with five completed splits (0.351 mean final accuracy). GABA scored 0.703 and fixed Top-K scored 0.345.
+- At k=1, AUX-E3 leads the 2 auxiliary arms with five completed splits (0.325 mean final accuracy). GABA scored 0.733 and fixed Top-K scored 0.328.
+- At k=10, AUX-E3 leads the 2 auxiliary arms with five completed splits (0.351 mean final accuracy). GABA scored 0.703 and fixed Top-K scored 0.345.
 
 The requested matrix has no arm combining GABA with this exact raw-score softmax objective. Existing E5 experiments inform a different loss formulation. Split variation at seed 0 cannot establish equivalence or sensitivity to initialization.
 The local ImageNet32 tensors needed for method-matched pretraining are unavailable, so the new comparisons cover random SDMLP initialization.
