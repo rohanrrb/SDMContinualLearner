@@ -1,0 +1,66 @@
+{
+  "experiment": "AUX-E1",
+  "stage": "nopre",
+  "k": 1,
+  "split": "27",
+  "seed": 0,
+  "epochs_per_task": 200,
+  "tasks": 5,
+  "batch_size": 128,
+  "max_batches": 0,
+  "device": "cpu",
+  "torch_version": "2.5.1",
+  "width": 1000,
+  "threshold": 500000,
+  "coefficient": 0,
+  "temperature": null,
+  "beta": null,
+  "anneal_steps": 0,
+  "optimizer": "SGD",
+  "lr": 0.05,
+  "momentum": 0,
+  "gradient_clip": 1.0,
+  "split_classes": [
+    [
+      4,
+      2
+    ],
+    [
+      9,
+      1
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      8,
+      3
+    ]
+  ],
+  "training_data_sha256": "30f824c016bd8ae935ed651ba3014da2284251e25e939e43571b070d606f9b6b",
+  "test_data_sha256": "342a7a556a8bd1e30ac8a718bd80ee5783b56a0a0d56e0d94a72640f00cb7dd1",
+  "initial_addresses_sha256": "25867c1cac3357b28fce161e7501c1e009472ed73e034b2da4710c34a0c63e73",
+  "initial_output_sha256": "9c5dee2eb3d97a3aea8cc59041930e99dd3ea63e6e1c8bb95121a2f4d372b445",
+  "command": [
+    "/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/bin/python",
+    "-m",
+    "aux_loss.run",
+    "AUX-E1",
+    "--stage",
+    "nopre",
+    "--k",
+    "1",
+    "--split",
+    "27",
+    "--seed",
+    "0",
+    "--output",
+    "runs/aux_loss/nopre/AUX-E1/k1/27/seed0"
+  ],
+  "stage_start_step": 0
+}

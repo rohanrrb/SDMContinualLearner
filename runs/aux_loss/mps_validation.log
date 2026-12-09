@@ -1,0 +1,14 @@
+test_auxiliary_math (__main__.StudyTests) ... /Users/gursp/Desktop/SDMContinualLearner/.aux-venv/lib/python3.10/site-packages/pytorch_lightning/core/lightning.py:2058: DeprecationWarning: `torch.distributed._sharded_tensor` will be deprecated, use `torch.distributed._shard.sharded_tensor` instead
+  from torch.distributed._sharded_tensor import pre_load_state_dict_hook, state_dict_hook
+ok
+test_checkpoint_and_pretraining_transfer (__main__.StudyTests) ... ok
+test_gradient_diagnostics_do_not_touch_training (__main__.StudyTests) ... ok
+test_history_ema_and_inert_evaluation (__main__.StudyTests) ... ok
+test_initialization_matches (__main__.StudyTests) ... ok
+test_subtraction_and_ties (__main__.StudyTests) ... ok
+test_upstream_gaba (__main__.StudyTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 16.537s
+
+OK

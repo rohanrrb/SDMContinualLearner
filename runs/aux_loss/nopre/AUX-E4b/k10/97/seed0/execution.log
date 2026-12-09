@@ -1,0 +1,45 @@
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/bin/python -m aux_loss.run AUX-E4b --stage nopre --k 10 --split 97 --seed 0 --output runs/aux_loss/nopre/AUX-E4b/k10/97/seed0
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/lib/python3.10/site-packages/pytorch_lightning/core/lightning.py:2058: DeprecationWarning: `torch.distributed._sharded_tensor` will be deprecated, use `torch.distributed._shard.sharded_tensor` instead
+  from torch.distributed._sharded_tensor import pre_load_state_dict_hook, state_dict_hook
+epoch 1 step 79 accuracy 0.1203
+epoch 25 step 1975 accuracy 0.2007
+epoch 50 step 3950 accuracy 0.2003
+epoch 75 step 5925 accuracy 0.2004
+epoch 100 step 7900 accuracy 0.2005
+epoch 125 step 9875 accuracy 0.2002
+epoch 150 step 11850 accuracy 0.2000
+epoch 175 step 13825 accuracy 0.2001
+epoch 200 step 15800 accuracy 0.2003
+epoch 225 step 17775 accuracy 0.2963
+epoch 250 step 19750 accuracy 0.2922
+epoch 275 step 21725 accuracy 0.2897
+epoch 300 step 23700 accuracy 0.2890
+epoch 325 step 25675 accuracy 0.2887
+epoch 350 step 27650 accuracy 0.2869
+epoch 375 step 29625 accuracy 0.2853
+epoch 400 step 31600 accuracy 0.2851
+epoch 425 step 33575 accuracy 0.3531
+epoch 450 step 35550 accuracy 0.3288
+epoch 475 step 37525 accuracy 0.3234
+epoch 500 step 39500 accuracy 0.3216
+epoch 525 step 41475 accuracy 0.3209
+epoch 550 step 43450 accuracy 0.3210
+epoch 575 step 45425 accuracy 0.3211
+epoch 600 step 47400 accuracy 0.3205
+epoch 625 step 49375 accuracy 0.4189
+epoch 650 step 51350 accuracy 0.4135
+epoch 675 step 53325 accuracy 0.4105
+epoch 700 step 55300 accuracy 0.4100
+epoch 725 step 57275 accuracy 0.4108
+epoch 750 step 59250 accuracy 0.4135
+epoch 775 step 61225 accuracy 0.4152
+epoch 800 step 63200 accuracy 0.4142
+epoch 825 step 65175 accuracy 0.3428
+epoch 850 step 67150 accuracy 0.3246
+epoch 875 step 69125 accuracy 0.3227
+epoch 900 step 71100 accuracy 0.3218
+epoch 925 step 73075 accuracy 0.3208
+epoch 950 step 75050 accuracy 0.3199
+epoch 975 step 77025 accuracy 0.3197
+epoch 1000 step 79000 accuracy 0.3195
+Completed runs/aux_loss/nopre/AUX-E4b/k10/97/seed0 in 245.9s

@@ -1,0 +1,45 @@
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/bin/python -m aux_loss.run AUX-E4a --k 1 --split ordinal --seed 0 --stage nopre --epochs 200 --tasks 5 --lightweight --coefficient 1.0 --temperature 1.0 --output runs/aux_loss_sensitivity/AUX-E4a/lambda_1_tau_1
+/Users/gursp/Desktop/SDMContinualLearner/.aux-venv/lib/python3.10/site-packages/pytorch_lightning/core/lightning.py:2058: DeprecationWarning: `torch.distributed._sharded_tensor` will be deprecated, use `torch.distributed._shard.sharded_tensor` instead
+  from torch.distributed._sharded_tensor import pre_load_state_dict_hook, state_dict_hook
+epoch 1 step 79 accuracy 0.0847
+epoch 25 step 1975 accuracy 0.0843
+epoch 50 step 3950 accuracy 0.0883
+epoch 75 step 5925 accuracy 0.0932
+epoch 100 step 7900 accuracy 0.0918
+epoch 125 step 9875 accuracy 0.0916
+epoch 150 step 11850 accuracy 0.0902
+epoch 175 step 13825 accuracy 0.0946
+epoch 200 step 15800 accuracy 0.0991
+epoch 225 step 17775 accuracy 0.1424
+epoch 250 step 19750 accuracy 0.1400
+epoch 275 step 21725 accuracy 0.1347
+epoch 300 step 23700 accuracy 0.1319
+epoch 325 step 25675 accuracy 0.1305
+epoch 350 step 27650 accuracy 0.1310
+epoch 375 step 29625 accuracy 0.1304
+epoch 400 step 31600 accuracy 0.1300
+epoch 425 step 33575 accuracy 0.1298
+epoch 450 step 35550 accuracy 0.1667
+epoch 475 step 37525 accuracy 0.1630
+epoch 500 step 39500 accuracy 0.1569
+epoch 525 step 41475 accuracy 0.1558
+epoch 550 step 43450 accuracy 0.1550
+epoch 575 step 45425 accuracy 0.1553
+epoch 600 step 47400 accuracy 0.1543
+epoch 625 step 49375 accuracy 0.1258
+epoch 650 step 51350 accuracy 0.1736
+epoch 675 step 53325 accuracy 0.1732
+epoch 700 step 55300 accuracy 0.1735
+epoch 725 step 57275 accuracy 0.1737
+epoch 750 step 59250 accuracy 0.1731
+epoch 775 step 61225 accuracy 0.1727
+epoch 800 step 63200 accuracy 0.1760
+epoch 825 step 65175 accuracy 0.1590
+epoch 850 step 67150 accuracy 0.2599
+epoch 875 step 69125 accuracy 0.2578
+epoch 900 step 71100 accuracy 0.2563
+epoch 925 step 73075 accuracy 0.2554
+epoch 950 step 75050 accuracy 0.2557
+epoch 975 step 77025 accuracy 0.2559
+epoch 1000 step 79000 accuracy 0.2547
+Completed runs/aux_loss_sensitivity/AUX-E4a/lambda_1_tau_1 in 280.1s
