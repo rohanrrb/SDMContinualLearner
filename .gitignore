@@ -4,4 +4,38 @@ wandb_Logger/*
 .DS_Store
 notebooks/.ipynb_checkpoints/%
 .ipynb_checkpoints/
-runs/
+runs/*
+# four_method_sweep (aux/neurogenesis) + nga4c sweep: push minimal per-run files for analysis
+# (config, acc_matrix, wins, variant/nga_config metadata, and all task-boundary checkpoints) while
+# every other run's full directory (training logs, probe data, weight drift, etc.) stays ignored.
+!runs/fourmeth_aux_*/
+!runs/fourmeth_neurogen_*/
+!runs/nga4c_nobreadth_*/
+runs/fourmeth_aux_*/*
+runs/fourmeth_neurogen_*/*
+runs/nga4c_nobreadth_*/*
+!runs/fourmeth_aux_*/config.json
+!runs/fourmeth_aux_*/variant.json
+!runs/fourmeth_aux_*/acc_matrix.npy
+!runs/fourmeth_aux_*/wins.npy
+!runs/fourmeth_aux_*/wins_all.npy
+!runs/fourmeth_aux_*/checkpoints/
+!runs/fourmeth_neurogen_*/config.json
+!runs/fourmeth_neurogen_*/variant.json
+!runs/fourmeth_neurogen_*/acc_matrix.npy
+!runs/fourmeth_neurogen_*/wins.npy
+!runs/fourmeth_neurogen_*/wins_all.npy
+!runs/fourmeth_neurogen_*/checkpoints/
+!runs/nga4c_nobreadth_*/config.json
+!runs/nga4c_nobreadth_*/nga_config.json
+!runs/nga4c_nobreadth_*/acc_matrix.npy
+!runs/nga4c_nobreadth_*/wins.npy
+!runs/nga4c_nobreadth_*/wins_all.npy
+!runs/nga4c_nobreadth_*/commitment_task*.npy
+!runs/nga4c_nobreadth_*/checkpoints/
+runs/fourmeth_aux_*/checkpoints/*
+runs/fourmeth_neurogen_*/checkpoints/*
+runs/nga4c_nobreadth_*/checkpoints/*
+!runs/fourmeth_aux_*/checkpoints/task_*.pt
+!runs/fourmeth_neurogen_*/checkpoints/task_*.pt
+!runs/nga4c_nobreadth_*/checkpoints/task_*.pt
