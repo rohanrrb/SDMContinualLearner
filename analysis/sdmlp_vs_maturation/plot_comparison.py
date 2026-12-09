@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "sparsity_dead.json"
 FIGURES = HERE / "figures"
 METHODS = ("SDMLP", "Maturation")
-COLORS = {"SDMLP": "#0072B2", "Maturation": "#D55E00"}
+COLORS = {"SDMLP": "#0072B2", "Maturation": "#D55E00", "Neurogenesis": "#009E73"}
 KS = (1, 10)
 SPLITS = ("_ordinal", "_split3", "_split15", "_split27", "_split97")
 PREFIXES = {
@@ -33,10 +33,10 @@ TASK_LABELS = {"accuracy": "Final 10-class accuracy (%)",
                "inactive": "Final inference inactivity (%)"}
 
 
-def load():
+def load(prefixes=PREFIXES):
     archive = json.loads(SOURCE.read_text())
     data = {}
-    for key, prefix in PREFIXES.items():
+    for key, prefix in prefixes.items():
         method, k = key
         cell, = [row for row in archive if row["prefix"] == prefix]
         assert (cell["label"], cell["k"], cell["setting"]) == (method, k, f"No-pretrain k={k}")
@@ -68,18 +68,19 @@ def load():
     return data
 
 
-def legend(fig):
-    handles = [matplotlib.lines.Line2D([], [], color=COLORS[m], lw=2.6, label=m) for m in METHODS]
-    fig.legend(handles=handles, loc="outside upper center", ncols=2, frameon=False)
+def legend(fig, methods=METHODS):
+    handles = [matplotlib.lines.Line2D([], [], color=COLORS[m], lw=2.6, label=m) for m in methods]
+    fig.legend(handles=handles, loc="outside upper center", ncols=len(methods), frameon=False)
 
 
-def bars(ax, data, metric, compact=False):
-    width = .33
-    jitter = np.array([-.082, -.041, 0, .041, .082])
+def bars(ax, data, metric, compact=False, *, methods=METHODS, ks=KS):
+    spacing = .78 / len(methods)
+    width = .85 * spacing
+    jitter = np.linspace(-.21, .21, 5) * spacing
     limits = {"accuracy": (0, 87), "forgetting": (0, 74), "inactive": (0, 23)}
-    for group, k in enumerate(KS):
-        for index, method in enumerate(METHODS):
-            x = group + (2 * index - 1) * .195
+    for group, k in enumerate(ks):
+        for index, method in enumerate(methods):
+            x = group + (index - (len(methods) - 1) / 2) * spacing
             values = data[method, k][metric]
             avg, sd = values.mean(), values.std(ddof=1)
             color = COLORS[method]
@@ -98,8 +99,8 @@ def bars(ax, data, metric, compact=False):
                 y = max(avg + sd, values.max()) + offset if metric == "accuracy" else avg + sd + offset
                 ax.text(x, y, label, ha="center", va="bottom", fontsize=7.4 if compact else 8.5,
                         linespacing=1.03)
-    ax.set(xticks=(0, 1), xticklabels=("$k=1$", "$k=10$"), ylabel=TASK_LABELS[metric],
-           xlim=(-.55, 1.55), ylim=limits[metric])
+    ax.set(xticks=range(len(ks)), xticklabels=[f"$k={k}$" for k in ks], ylabel=TASK_LABELS[metric],
+           xlim=(-.55, len(ks) - .45), ylim=limits[metric])
     ax.yaxis.set_major_locator(MaxNLocator(5, integer=True))
     ax.grid(axis="y", zorder=0)
 
@@ -115,13 +116,15 @@ def distributions(data):
     return hist
 
 
-def histogram(ax, hist, k, height, compact=False):
-    for index, method in enumerate(METHODS):
+def histogram(ax, hist, k, height, compact=False, *, methods=METHODS):
+    spacing = .296 / len(methods)
+    for index, method in enumerate(methods):
         positive, zero = hist[method, k]
         color = COLORS[method]
         ax.stairs(positive, BINS, color=color, lw=1.45, zorder=3 + index)
         ax.stairs(positive, BINS, color=color, alpha=.12, fill=True, lw=0, zorder=2)
-        ax.bar(ZERO_X + (2 * index - 1) * .074, zero, width=.14, color=color, alpha=.8, zorder=3)
+        ax.bar(ZERO_X + (index - (len(methods) - 1) / 2) * spacing, zero,
+               width=spacing * .945, color=color, alpha=.8, zorder=3)
     ax.axvline(-4.28, color="#AEB5BF", lw=.7)
     values = [ZERO_X, -4, -3, -2, -1, 0] if not compact else [ZERO_X, -4, -2, 0]
     labels = ["Zero", *[str(x) for x in values[1:]]]
@@ -131,17 +134,17 @@ def histogram(ax, hist, k, height, compact=False):
     ax.grid(axis="y", zorder=0)
 
 
-def ranked(data):
-    fig = plt.figure(figsize=(8.3, 4.7), layout="constrained")
-    grid = fig.add_gridspec(2, 2, height_ratios=(4.2, 1))
+def ranked(data, *, methods=METHODS, ks=KS):
+    fig = plt.figure(figsize=(8.3 if len(ks) > 1 else 5.8, 4.7), layout="constrained")
+    grid = fig.add_gridspec(2, len(ks), height_ratios=(4.2, 1))
     ranks = np.arange(1, N + 1)
     main, zero_panel = [], []
-    for index, k in enumerate(KS):
+    for index, k in enumerate(ks):
         ax = fig.add_subplot(grid[0, index], sharey=main[0] if main else None)
         main.append(ax)
         zero = fig.add_subplot(grid[1, index], sharex=ax, sharey=zero_panel[0] if zero_panel else None)
         zero_panel.append(zero)
-        for method in METHODS:
+        for method in methods:
             rates = data[method, k]["rates"]
             mean, sd = rates.mean(axis=0), rates.std(axis=0, ddof=1)
             positive = mean > 0
@@ -162,7 +165,7 @@ def ranked(data):
         else:
             ax.tick_params(labelleft=False)
             zero.tick_params(labelleft=False)
-    legend(fig)
+    legend(fig, methods)
     return fig
 
 
@@ -172,7 +175,7 @@ def save(fig, stem):
     plt.close(fig)
 
 
-def generate(data):
+def style():
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 9,
         "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": .75,
@@ -181,6 +184,10 @@ def generate(data):
         "xtick.major.size": 3, "ytick.major.size": 3,
         "pdf.fonttype": 42, "ps.fonttype": 42,
     })
+
+
+def generate(data):
+    style()
     for field, filename in (("accuracy", "final_accuracy"), ("forgetting", "average_forgetting"),
                             ("inactive", "final_inference_inactivity")):
         fig, ax = plt.subplots(figsize=(5.0, 3.45), layout="constrained")
