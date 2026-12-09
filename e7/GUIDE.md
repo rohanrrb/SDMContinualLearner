@@ -64,7 +64,7 @@ accuracy fell from ρ 0.01 to a valley at ρ 0.1–0.25, then recovered at very 
 ## 2. Setup (about 15 minutes)
 
 1. Code: `git clone -b plasticity-experiments https://github.com/rohanrrb/SDMContinualLearner.git`.
-   Data (not in git): unpack `e7_data.tar.gz` from Rohan in the repo root; it creates `data/ConvMixerEmbeddings/CIFAR10`
+   Data (not in git): download `e7_data.tar.gz` from the `e7-data` release (https://github.com/rohanrrb/SDMContinualLearner/releases/download/e7-data/e7_data.tar.gz) and unpack it in the repo root; it creates `data/ConvMixerEmbeddings/CIFAR10`
    and the seven `data/splits/ConvMixerEmbeddings/CIFAR10*` folders E7 uses.
    Env: `uv venv -p 3.9 .venv && uv pip install --python .venv/bin/python -r requirements.lock.txt`.
 2. `.venv/bin/python scripts/env_lock.py` should say `env lock OK, lock sha256 403521dd23f91720`. It checks
