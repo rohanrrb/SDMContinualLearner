@@ -439,6 +439,30 @@ protocol); NGA to be added once defined. This departs from the four-cell evaluat
 4. Maturation and the switch loss help most at k = 10 and 25, ρ 0.01 (+0.03 to +0.05); little change at k = 1.
 5. No method beats SDMLP by more than 0.02 at k = 1.
 
+**Results, file A (SDMLP, maturation, joint bound; done 2026-12-09 06:15).** All 93 runs finished; every run's
+re-scored final accuracy matches its logged one. Full table (F, plasticity, dead, near-dead, Gini, read-10k, paired
+differences): `analysis/e7_results_A.md` / `.json`; figure `analysis/plots/plot_e7.py`. Per-run `config.json` and
+`acc_matrix.npy` are in `runs/e7_*`. Switch loss and neurogenesis (file B) follow.
+
+| A (F), mean of 5 orderings | ρ 0 | ρ 0.01 | ρ 0.2 |
+|---|---|---|---|
+| SDMLP k 1 | 0.294 (0.65) | 0.669 (0.24) | 0.562 (0.38) |
+| maturation k 1 | 0.357 (0.67) | 0.695 (0.19) | 0.566 (0.35) |
+| SDMLP k 10 | 0.313 (0.84) | 0.541 (0.54) | 0.315 (0.82) |
+| maturation k 10 | 0.380 (0.75) | 0.597 (0.46) | 0.299 (0.84) |
+| SDMLP k 25 | 0.283 (0.88) | 0.396 (0.73) | 0.220 (0.95) |
+| maturation k 25 | 0.344 (0.80) | 0.463 (0.65) | 0.218 (0.95) |
+
+Joint training (upper bound): 0.838 / 0.854 / 0.888 at k = 1 / 10 / 25.
+
+- ρ 0.01 is best at every k. No switch period (ρ 0) collapses every cell to about 0.3; a late switch (ρ 0.2) is as
+  bad as none once k ≥ 10. Smaller k forgets less (SDMLP F at ρ 0.01: 0.24 → 0.54 → 0.73).
+- Maturation beats SDMLP on 5/5 orderings in all six ρ 0 and ρ 0.01 cells (+0.027 to +0.068) and ties at ρ 0.2.
+- Predictions: (1) wrong: ρ 0 is not within ±0.03 of ρ 0.01, it collapses (dead neurons are higher at ρ 0, as
+  predicted: 0.90 vs 0.37 at k = 1). (2) right: k = 10 at 0.315, k = 1 at 0.562, k = 25 like k = 10. (4) right in
+  direction, larger than predicted at k = 25 (+0.067). (5) wrong, narrowly: maturation +0.027 at k = 1, 5/5.
+  (3) awaits file B.
+
 ## Earlier experiments
 
 ### E1b. Plasticity analysis of the E1 runs ("step 2")
