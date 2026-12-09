@@ -75,15 +75,15 @@ def readonly_forward(model, x):
 
 
 def isin(a, vals):
-    vals = torch.as_tensor(vals)
+    vals = torch.as_tensor(vals, device=a.device)
     return (a.unsqueeze(-1) == vals).any(-1)
 
 
 def jaccard_rows(a_sets, b_sets, n):
     """Mean Jaccard between paired rows of index arrays a_sets[i], b_sets[i] ([P, k] each)."""
     P = a_sets.shape[0]
-    A = torch.zeros(P, n, dtype=torch.bool)
-    B = torch.zeros(P, n, dtype=torch.bool)
+    A = torch.zeros(P, n, dtype=torch.bool, device=a_sets.device)
+    B = torch.zeros(P, n, dtype=torch.bool, device=b_sets.device)
     A.scatter_(1, a_sets, True)
     B.scatter_(1, b_sets, True)
     inter = (A & B).sum(1).float()
@@ -94,9 +94,12 @@ def jaccard_rows(a_sets, b_sets, n):
 class SDMPlasticityLogger(pl.Callback):
     def __init__(self, run_dir, params, config_extra, seed, split_dir, all_test_path,
                  probe_per_class=100, learning_speed_epochs=(1, 10, 100),
-                 n_spotcheck=20, wandb_run=None, pretrained=False):
+                 n_spotcheck=20, wandb_run=None, pretrained=False,
+                 eval_every=None, no_step_log=False):
         super().__init__()
         self.run_dir = run_dir
+        self.eval_every = eval_every
+        self.no_step_log = no_step_log
         os.makedirs(os.path.join(run_dir, "checkpoints"), exist_ok=True)
         self.p = params
         self.seed = seed
@@ -114,8 +117,8 @@ class SDMPlasticityLogger(pl.Callback):
         self.test_x, self.test_y, self.task_classes = [], [], []
         for t in range(self.T):
             d, l = torch.load(os.path.join(split_dir, f"split_test_{t}.pt"))
-            self.test_x.append(d.float())
-            self.test_y.append(l.long())
+            self.test_x.append(d.float().to(params.device))
+            self.test_y.append(l.long().to(params.device))
             tr_l = torch.load(os.path.join(split_dir, f"split_train_{t}.pt"))[1]
             self.task_classes.append(sorted(tr_l.unique().tolist()))
         self.class_to_task = {c: t for t, cs in enumerate(self.task_classes) for c in cs}
@@ -132,8 +135,10 @@ class SDMPlasticityLogger(pl.Callback):
             idx.extend(sorted(prng.choice(cand, probe_per_class, replace=False).tolist()))
         self.probe_idx = np.array(idx, dtype=np.int64)
         self.probe_hash = hashlib.sha256(self.probe_idx.tobytes()).hexdigest()
-        self.probe_x = self.all_test_x[self.probe_idx]
-        self.probe_y = self.all_test_y[self.probe_idx]
+        # all_test_x/all_test_y stay on CPU (ally.numpy() above needs that); only the probe subset
+        # actually fed through the model needs to live on the model's device.
+        self.probe_x = self.all_test_x[self.probe_idx].to(params.device)
+        self.probe_y = self.all_test_y[self.probe_idx].to(params.device)
         with open(os.path.join(run_dir, "probe_indices.json"), "w") as f:
             json.dump({"source": all_test_path, "per_class": probe_per_class,
                        "indices": self.probe_idx.tolist(), "sha256": self.probe_hash}, f)
@@ -176,6 +181,11 @@ class SDMPlasticityLogger(pl.Callback):
         self.drift_w.writerow(["task", "layer", "index", "l2_change", "cosine", "row_norm", "is_old"])
 
         # ---- state ----
+        # Subclasses with a non-fixed-width assembly (e.g. NGA's adaptive breadth) can legitimately
+        # violate the "<=k fully-switched-neuron" sanity check below -- it assumes a fixed-width
+        # top-k/GABA-switch assembly, where total active count is already capped at k, so trivially
+        # at most k of those can be committed. See sdm_logging/nga_callback.py.
+        self._assert_switched_le_k = True
         self.acc_matrix = np.full((self.T, self.T), np.nan)
         self.wins = np.zeros((self.T, self.N), dtype=np.int64)      # post-milestone
         self.wins_all = np.zeros((self.T, self.N), dtype=np.int64)  # including pre-switch
@@ -199,9 +209,13 @@ class SDMPlasticityLogger(pl.Callback):
             self.wandb_run.log({k: v for k, v in rec.items() if isinstance(v, (int, float))})
 
     def _seen_mask(self, t):
-        m = torch.full((self.nclasses,), float("-inf"))
+        m = torch.full((self.nclasses,), float("-inf"), device=self.p.device)
         for tt in range(t + 1):
-            m[self.task_classes[tt]] = 0.0
+            # list-index + scalar-assign (m[idx] = 0.0) works on CPU but hits an internal assert
+            # in torch 1.9's CUDA indexing kernel; index_fill_ is the dedicated op for this and
+            # avoids the broadcast-during-fancy-assignment edge case entirely.
+            idx = torch.as_tensor(self.task_classes[tt], dtype=torch.long, device=m.device)
+            m.index_fill_(0, idx, 0.0)
         return m
 
     def _predict_seen(self, model, x, t):
@@ -244,7 +258,7 @@ class SDMPlasticityLogger(pl.Callback):
                 self.prev_fc1 = model.sdm_module.fc1.weight.detach().clone()
                 self.prev_out = model.sdm_module.purkinje_layer.weight.detach().clone()
             self.epoch_start_fc1 = model.sdm_module.fc1.weight.detach().clone()
-        self.ep_wins = torch.zeros(1, self.N)
+        self.ep_wins = torch.zeros(1, self.N, device=self.p.device)
         self.ep_stats = []
         self.log_time += time.perf_counter() - t0
 
@@ -260,11 +274,11 @@ class SDMPlasticityLogger(pl.Callback):
             sims, post, logits = self._cap["sims"], self._cap["post"], self._cap["logits"]
             B = post.shape[0]
             if not hasattr(self, "_oN"):
-                self._oN = torch.ones(self.N, 1)
-                self._oD = torch.ones(model.sdm_module.fc1.weight.shape[1], 1)
+                self._oN = torch.ones(self.N, 1, device=self.p.device)
+                self._oD = torch.ones(model.sdm_module.fc1.weight.shape[1], 1, device=self.p.device)
             A = torch.sign(post)                       # 1 where neuron active (post >= 0)
             n_active = (A @ self._oN)[:, 0]            # [B]
-            col = torch.ones(1, B) @ A                 # [1, N] wins in this batch
+            col = torch.ones(1, B, device=self.p.device) @ A   # [1, N] wins in this batch
             self.ep_wins += col
             nonwin = (col == 0).type_as(col)
             gabs = model.sdm_module.fc1.weight.grad.abs() @ self._oD   # [N, 1]
@@ -277,7 +291,7 @@ class SDMPlasticityLogger(pl.Callback):
             self.ep_stats.append(torch.stack([
                 loss.detach().float(), n_grad, top[:, 0].mean(), (top[:, self.k - 1] - top[:, self.k]).mean(),
                 n_active.mean(), self.N - nonwin.sum(), bad[0, 0], n_sw_active.max(), n_active.max(),
-                (logits.argmax(1) == y).sum().float(), torch.tensor(float(B))]))
+                (logits.argmax(1) == y).sum().float(), torch.tensor(float(B), device=self.p.device)]))
         self.log_time += time.perf_counter() - t0
 
     def on_train_epoch_end(self, trainer, model, *args):
@@ -292,14 +306,17 @@ class SDMPlasticityLogger(pl.Callback):
             bad_steps = int((S[:, 6] > 0).sum())
             assert bad_steps == 0, f"{bad_steps} steps in epoch {ep} gave gradient to non-winning neurons"
             # Sanity 1 (top-k phase): per input, at most k fully-switched neurons are active.
-            assert float(S[:, 7].max()) <= self.k, \
-                f"epoch {ep}: an input had {float(S[:, 7].max())} > k={self.k} active fully-switched neurons"
+            # Only meaningful for a fixed-width assembly; see self._assert_switched_le_k above.
+            if self._assert_switched_le_k:
+                assert float(S[:, 7].max()) <= self.k, \
+                    f"epoch {ep}: an input had {float(S[:, 7].max())} > k={self.k} active fully-switched neurons"
             for row in S.tolist():
                 r = dict(type="step", step=self.global_step, epoch=ep, task=t, k_current=self.k)
                 for name, v in zip(self.STEP_FIELDS, row):
                     if not name.startswith("_"):
                         r[name] = int(v) if name in ("n_grad_neurons", "batch_unique_winners") else v
-                self._emit(r)
+                if not self.no_step_log:
+                    self._emit(r)
                 self.global_step += 1
             self.n_steps_logged += len(S)
             self.ep_correct = float(S[:, 9].sum())
@@ -308,7 +325,7 @@ class SDMPlasticityLogger(pl.Callback):
             self.ep_active_max = int(S[:, 8].max())
             self.ep_wins = self.ep_wins[0].round().long()
 
-            w = self.ep_wins.numpy()
+            w = self.ep_wins.cpu().numpy()
             self.wins_all[t] += w
             if self.switch_done:
                 self.wins[t] += w
@@ -343,6 +360,11 @@ class SDMPlasticityLogger(pl.Callback):
                 pred, _ = self._predict_seen(model, self.test_x[t], t)
                 acc = float((pred == self.test_y[t]).float().mean())
                 self._emit(dict(type="learning_speed", task=t, epoch=ep, epoch_in_task=ep_in_task,
+                                test_acc_current_task=acc))
+            elif self.eval_every and ep_in_task % self.eval_every == 0:
+                pred, _ = self._predict_seen(model, self.test_x[t], t)
+                acc = float((pred == self.test_y[t]).float().mean())
+                self._emit(dict(type="periodic_eval", task=t, epoch=ep, epoch_in_task=ep_in_task,
                                 test_acc_current_task=acc))
 
             if ep_in_task == self.E:
@@ -408,7 +430,7 @@ class SDMPlasticityLogger(pl.Callback):
         # Assemblies on the probe set (top-k indices of similarities)
         sims, post, _ = readonly_forward(model, self.probe_x)
         topk_idx = torch.topk(sims, self.k, dim=1).indices
-        np.save(os.path.join(rd, f"probe_topk_task{t}.npy"), topk_idx.numpy())
+        np.save(os.path.join(rd, f"probe_topk_task{t}.npy"), topk_idx.cpu().numpy())
         assert hashlib.sha256(self.probe_idx.tobytes()).hexdigest() == self.probe_hash, "probe set changed"
         rec["probe_hash"] = self.probe_hash
         self.probe_sets_at_task_end[t] = topk_idx
@@ -442,7 +464,7 @@ class SDMPlasticityLogger(pl.Callback):
         O = model.sdm_module.purkinje_layer.weight.detach()
         d = (W - self.prev_fc1).norm(dim=1)
         cos = F.cosine_similarity(W, self.prev_fc1, dim=1)
-        old = torch.from_numpy(before > 0)
+        old = torch.from_numpy(before > 0).to(W.device)
         for i in range(self.N):
             self.drift_w.writerow([t, "fc1", i, f"{d[i]:.6g}", f"{cos[i]:.6g}", f"{W[i].norm():.6g}", int(old[i])])
         do = (O - self.prev_out).norm(dim=1)

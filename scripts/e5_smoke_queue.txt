@@ -1,0 +1,11 @@
+# Smoke test for scripts/e5_queue_parallel.sh: a handful of diverse presets (adaptive-topk,
+# sparsemax, entmax, shuffled controls) at epochs_per_task=2 instead of 2000, so each of the 5
+# splits per line finishes in seconds. Exercises the same srun-per-line GPU placement and run_nga.py
+# dispatch as the real queue, at ~1/1000th the cost, across enough lines to spread over multiple
+# nodes if allocated. Not a results run -- run_ids are prefixed smoke_ and not in make_results.py.
+smoke_nga0 run_nga.py --preset NGA-0 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke_nga1 run_nga.py --preset NGA-1 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke_nga4 run_nga.py --preset NGA-4 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke_nga5 run_nga.py --preset NGA-5 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke_nga6 run_nga.py --preset NGA-6 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke_nga7 run_nga.py --preset NGA-7 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2

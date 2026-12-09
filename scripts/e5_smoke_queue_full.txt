@@ -1,0 +1,15 @@
+smoke2_nga0_fixed_k10 run_nga.py --preset NGA-0 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga1_commit_k10 run_nga.py --preset NGA-1 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga2_novelty_k10 run_nga.py --preset NGA-2 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga3_breadth_k10 run_nga.py --preset NGA-3 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4_full_k10 run_nga.py --preset NGA-4 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4_full_k1 run_nga.py --preset NGA-4 --seed 0 --k 1 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga5_sparsemax_k10 run_nga.py --preset NGA-5 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga6_entmax_k10 run_nga.py --preset NGA-6 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga7_shufnov_k10 run_nga.py --preset NGA-7 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga8_shufbr_k10 run_nga.py --preset NGA-8 --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4a_norecruit_k10 run_nga.py --preset NGA-4-no_recruitment --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4b_nonovelty_k10 run_nga.py --preset NGA-4-no_novelty --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4c_nobreadth_k10 run_nga.py --preset NGA-4-no_breadth --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4d_noplastic_k10 run_nga.py --preset NGA-4-no_plasticity --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2
+smoke2_nga4e_emacommit_k10 run_nga.py --preset NGA-4-ema_commitment --seed 0 --k 10 --gaba_T 500000 --epochs_per_task 2

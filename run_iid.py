@@ -124,7 +124,8 @@ class IIDLog(pl.Callback):
 
 
 trainer = pl.Trainer(logger=False, max_epochs=args.epochs, check_val_every_n_epoch=1, num_sanity_val_steps=0,
-                     enable_progress_bar=False, gpus=None, callbacks=[IIDLog()], checkpoint_callback=False,
+                     enable_progress_bar=False, gpus=[0] if torch.cuda.is_available() else None,
+                     callbacks=[IIDLog()], checkpoint_callback=False,
                      deterministic=True)
 t0 = time.perf_counter()
 trainer.fit(model, dm)

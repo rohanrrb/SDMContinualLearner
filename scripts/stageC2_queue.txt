@@ -1,0 +1,13 @@
+# Stage C round 2: same two Stage B1 winners, but with commitment reverted to the default
+# (activation_count, c0=500000) instead of the tuned ema_activity settings. Round 1
+# (scripts/stageC_queue.txt) showed ema_activity's commitment signal never turns on at the real
+# 2000-epoch/task schedule -- c_hat stayed pinned near 0 for every neuron at every task_end,
+# silently disabling both recruitment and plasticity. activation_count is schedule-length-robust
+# (monotonic, never decays), which is why nga4c_nobreadth_k10 (0.7467) doesn't have this problem.
+# commitment_kind/c0/ema_rate are dropped (-> preset defaults); recruitment_lambda,
+# plasticity_p_min (and recruitment_mode for D), novelty_ema_rate for A are kept, since those
+# aren't commitment-scale-coupled.
+stageC2_A_best run_nga.py --preset NGA-4-no_breadth --nga_novelty_ema_rate 0.00273803 --nga_recruitment_lambda 4.26095 --nga_plasticity_p_min 0.0321476 --seed 0 --k 10 --gaba_T 500000
+stageC2_A_best_shufnov run_nga.py --preset NGA-4-no_breadth --nga_novelty_ema_rate 0.00273803 --nga_recruitment_lambda 4.26095 --nga_plasticity_p_min 0.0321476 --nga_novelty_kind shuffled --seed 0 --k 10 --gaba_T 500000
+stageC2_D_best run_nga.py --preset NGA-4-no_breadth --nga_recruitment_mode multiplicative --nga_recruitment_lambda 1.81336 --nga_plasticity_p_min 0.307572 --seed 0 --k 10 --gaba_T 500000
+stageC2_D_best_shufnov run_nga.py --preset NGA-4-no_breadth --nga_recruitment_mode multiplicative --nga_recruitment_lambda 1.81336 --nga_plasticity_p_min 0.307572 --nga_novelty_kind shuffled --seed 0 --k 10 --gaba_T 500000

@@ -1,0 +1,14 @@
+# commitment_c0 x k sweep on NGA-4-no_breadth, full real schedule (5 tasks, 2000 epochs/task,
+# same as nga4c_nobreadth_k10). c0 in {250000, 500000, 1000000}, k in {1, 10} -> 6 cells; the
+# c0=500000/k=10 cell is nga4c_nobreadth_k10 itself (already run, reused, not relaunched here).
+# Logged per-run (all already in the existing pipeline, no new logging code needed):
+#   - accuracy at every step: metrics.jsonl "step"/"epoch" records (train_acc_current_task etc.)
+#   - F forgetting metric (Chaudhry et al. 2018): computed post-hoc from acc_matrix.npy
+#     (f_j = max_{l=j..T-2} acc_matrix[l,j] - acc_matrix[T-1,j], F = mean_j f_j)
+#   - dead neurons at each stage: task_end records' dead_ever / epoch records' dead_current_task
+#   - lifetime sparsity: wins.npy (per-task per-neuron win counts) -> win-share distribution
+c0sweep_c0250k_k1   run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 250000  --seed 0 --k 1  --gaba_T 500000
+c0sweep_c0250k_k10  run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 250000  --seed 0 --k 10 --gaba_T 500000
+c0sweep_c0500k_k1   run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 500000  --seed 0 --k 1  --gaba_T 500000
+c0sweep_c01M_k1     run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 1000000 --seed 0 --k 1  --gaba_T 500000
+c0sweep_c01M_k10    run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 1000000 --seed 0 --k 10 --gaba_T 500000

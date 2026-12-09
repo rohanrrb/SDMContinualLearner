@@ -21,8 +21,18 @@ Variants (theta is a buffer, not trained by backprop):
                more every --every epochs (fixed schedule, not tied to task boundaries). Unborn
                neurons output 0, get no gradient and are not counted; a newborn starts with
                GABA counter 0, i.e. excitatory, and goes through its own GABA switch.
+  aux        : theta = 0 (no activation change). A switch-loss term added to CE, weighted by
+               --alpha: u_i = relu(C_i - s) ("life" = usage since this neuron's GABA switch);
+               f_i = N * u_i / sum_j(u_j) (skipped for a step where sum_j(u_j) == 0);
+               g_i = relu(f_i - 1) if --aux_sided one, else (f_i - 1) if two (g_i detached, no
+               grad); P_i = mean_b(out_bi) (keeps its graph, so the aux term reaches the weights
+               through winners' pre-activations, same path as CE); loss = CE + alpha * sum_i(g_i
+               * P_i). Over-used switched neurons (g_i > 0) are penalized on how much they fire;
+               with --aux_sided two, under-used ones (g_i < 0) are pulled to fire more.
 
   .venv/bin/python run_variant.py --variant maturation --seed 0 --k 10 --gaba_T 500000 --run_id X
+  .venv/bin/python run_variant.py --variant aux --auxf life --aux_sided two --alpha 0.03 \
+      --seed 0 --k 10 --gaba_T 500000 --run_id Y
 """
 import json
 import os
@@ -33,8 +43,10 @@ import torch
 import torch.nn.functional as F
 
 VARIANT_ARGS = {"--variant": str, "--beta": float, "--U": float, "--eta": float, "--clip": float,
-                "--n0": int, "--cohort": int, "--every": int}
-DEFAULTS = {"--beta": 0.05, "--U": 1e6, "--eta": 1e-4, "--clip": 0.1, "--n0": 400, "--cohort": 50, "--every": 700}
+                "--n0": int, "--cohort": int, "--every": int,
+                "--auxf": str, "--aux_sided": str, "--alpha": float}
+DEFAULTS = {"--beta": 0.05, "--U": 1e6, "--eta": 1e-4, "--clip": 0.1, "--n0": 400, "--cohort": 50, "--every": 700,
+            "--auxf": "life", "--aux_sided": "one", "--alpha": 0.05}
 
 # split our args from run_logged.py's
 argv, cfg = [sys.argv[0]], dict(DEFAULTS)
@@ -45,10 +57,14 @@ for a in it:
     else:
         argv.append(a)
 variant = cfg.get("--variant")
-VARIANTS = ("maturation", "homeostatic", "flyout", "neurogenesis")
+VARIANTS = ("maturation", "homeostatic", "flyout", "neurogenesis", "aux")
 assert variant in VARIANTS, "--variant " + "|".join(VARIANTS)
 BETA, U, ETA, CLIP = cfg["--beta"], cfg["--U"], cfg["--eta"], cfg["--clip"]
 N0, COHORT, EVERY = cfg["--n0"], cfg["--cohort"], cfg["--every"]
+AUXF, AUX_SIDED, ALPHA = cfg["--auxf"], cfg["--aux_sided"], cfg["--alpha"]
+if variant == "aux":
+    assert AUXF == "life", "--auxf life (only mode ported; rohan's batch/cls/sat modes are not)"
+    assert AUX_SIDED in ("one", "two"), "--aux_sided one|two"
 
 import models.TopK_Act as tk  # noqa: E402
 import sdm_logging.callback as cb  # noqa: E402
@@ -104,6 +120,8 @@ def forward(self, x, k_dim=1, layer_ind=None):
     assert k_dim == 1 and "GABA_SWITCH" in self.params.k_approach and "MASK" not in self.params.k_approach
     a = F.relu(x)
     out, gr = score_and_inhibit(self, a)
+    if variant == "aux":
+        self._last_post = out  # keeps its autograd graph; read (not detached) by compute_loss below
     fired = (out > 0)
     # counters: same rule as upstream (post-inhibition activity, train and eval passes)
     self.neuron_activation_counters += torch.sum(fired, dim=0, keepdim=True)
@@ -150,6 +168,25 @@ if variant == "flyout":
     def compute_loss(self, logits, labels):
         return _orig_loss(self, TargetOnlyGrad.apply(logits) if torch.is_grad_enabled() else logits, labels)
     bm.BaseModel.compute_loss = compute_loss
+elif variant == "aux":
+    _orig_loss = bm.BaseModel.compute_loss
+
+    def compute_loss(self, logits, labels):
+        loss = _orig_loss(self, logits, labels)
+        if torch.is_grad_enabled():
+            top_k = self.sdm_module.top_k
+            post = getattr(top_k, "_last_post", None)
+            if post is not None:
+                C = top_k.neuron_activation_counters[0]
+                s = top_k.linear_coef_threshold
+                u = torch.clamp(C - s, min=0)  # life: usage since this neuron's GABA switch
+                usum = u.sum()
+                if usum > 0:
+                    f = u.numel() * u / usum
+                    g = (F.relu(f - 1) if AUX_SIDED == "one" else (f - 1)).detach()
+                    loss = loss + ALPHA * (g * post.mean(dim=0)).sum()
+        return loss
+    bm.BaseModel.compute_loss = compute_loss
 import inspect  # noqa: E402
 assert list(inspect.signature(cb.readonly_forward).parameters) == ["model", "x"], "logger signature changed"
 cb.readonly_forward = readonly_forward
@@ -158,9 +195,10 @@ cb.readonly_forward = readonly_forward
 rid = argv[argv.index("--run_id") + 1] if "--run_id" in argv else None
 if rid:
     os.makedirs(os.path.join("runs", rid), exist_ok=True)
-    json.dump(dict(variant=variant, beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY, argv=sys.argv),
+    json.dump(dict(variant=variant, beta=BETA, U=U, eta=ETA, clip=CLIP, n0=N0, cohort=COHORT, every=EVERY,
+                   auxf=AUXF, aux_sided=AUX_SIDED, alpha=ALPHA, argv=sys.argv),
               open(os.path.join("runs", rid, "variant.json"), "w"), indent=1)
-print("VARIANT", variant, dict(beta=BETA, U=U, eta=ETA, clip=CLIP), flush=True)
+print("VARIANT", variant, dict(beta=BETA, U=U, eta=ETA, clip=CLIP, auxf=AUXF, aux_sided=AUX_SIDED, alpha=ALPHA), flush=True)
 
 sys.argv = argv
 runpy.run_path("run_logged.py", run_name="__main__")

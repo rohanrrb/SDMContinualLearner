@@ -57,6 +57,22 @@ METHODS = [  # E4: one change each vs the No-pretrain grid cells (s=500k); k=1 p
 ]
 IID = [("No-pretrain iid 1k k=10 (all classes at once)", "e3_iid_k10_s5M"),
        ("No-pretrain iid 1k k=1 (all classes at once)", "e3_iid_k1_s5M")]
+NGA_METHODS = [  # NGA: one change each vs the No-pretrain grid cells (s=500k). See EXPERIMENTS.md, NGA.
+    ("NGA-0 fixed top-k, no annealing", "nga0_fixed_k10", None),
+    ("NGA-1 commitment-only recruitment", "nga1_commit_k10", None),
+    ("NGA-2 + novelty recruitment", "nga2_novelty_k10", None),
+    ("NGA-3 + novelty breadth", "nga3_breadth_k10", None),
+    ("NGA-4 full NGA (adaptive top-k)", "nga4_full_k10", "nga4_full_k1"),
+    ("NGA-5 full NGA, gated-sparsemax", "nga5_sparsemax_k10", None),
+    ("NGA-6 full NGA, alpha-entmax", "nga6_entmax_k10", None),
+    ("NGA-7 full NGA, shuffled novelty (control)", "nga7_shufnov_k10", None),
+    ("NGA-8 full NGA, shuffled breadth (control)", "nga8_shufbr_k10", None),
+    ("NGA-4 ablation: no recruitment bonus", "nga4a_norecruit_k10", None),
+    ("NGA-4 ablation: no novelty-conditioning", "nga4b_nonovelty_k10", None),
+    ("NGA-4 ablation: no adaptive breadth", "nga4c_nobreadth_k10", None),
+    ("NGA-4 ablation: no selective plasticity", "nga4d_noplastic_k10", None),
+    ("NGA-4 ablation: EMA (decaying) commitment", "nga4e_emacommit_k10", None),
+]
 IID_PAPER = "closest: Oracle 1K 0.93 (Tables 4, 5; trained on full CIFAR-10, listed with k = NA, so likely not the same top-k model)"
 
 r = {lab: cl_result(pre) for lab, pre, _, _ in GRID + EXTRA}
@@ -97,8 +113,19 @@ for lab, pre10, pre1 in METHODS:
     r[lab] = v10
     r[lab + " k=1"] = v1
     out.append(f"| {lab} | {f10} | {d10} | {f1} | {d1} |")
+out += ["", "## NGA methods (No-pretrain row)", "",
+        "Novelty-Gated Assemblies: a modular replacement for the GABA schedule. See `EXPERIMENTS.md`, NGA.", "",
+        "| Method | No-pretrain k=10 | vs SDMLP | No-pretrain k=1 | vs SDMLP |", "|---|---|---|---|---|",
+        f"| SDMLP (baseline) | {g['No-pretrain 1k k=10']} | | {g['No-pretrain 1k k=1']} | |"]
+for lab, pre10, pre1 in NGA_METHODS:
+    v10, f10, d10 = cell(pre10, r["No-pretrain 1k k=10"])
+    v1, f1, d1 = cell(pre1, r["No-pretrain 1k k=1"])
+    r[lab] = v10
+    r[lab + " k=1"] = v1
+    out.append(f"| {lab} | {f10} | {d10} | {f1} | {d1} |")
 out += ["", "## Per split", "", "| Run | s | " + " | ".join(SPLIT_NAMES) + " |", "|---" * 7 + "|"]
-for lab in [x[0] for x in GRID + EXTRA] + [x[0] for x in METHODS] + [x[0] + " k=1" for x in METHODS]:
+for lab in ([x[0] for x in GRID + EXTRA] + [x[0] for x in METHODS] + [x[0] + " k=1" for x in METHODS]
+            + [x[0] for x in NGA_METHODS] + [x[0] + " k=1" for x in NGA_METHODS]):
     if r.get(lab) is not None:
         sval = "5M" if "s=5M" in lab else "500k"
         out.append(f"| {lab.replace(', s=5M', '')} | {sval} | " + " | ".join(f"{x:.3f}" for x in r[lab]) + " |")

@@ -1,0 +1,2 @@
+fourmeth_neurogen_k25_rho0p01 run_variant.py --variant neurogenesis --n0 400 --cohort 50 --every 700 --k 25 --gaba_T 200000 --seed 0 --no_val --no_step_log --eval_every 50
+fourmeth_neurogen_k25_rho0p2 run_variant.py --variant neurogenesis --n0 400 --cohort 50 --every 700 --k 25 --gaba_T 4000000 --seed 0 --no_val --no_step_log --eval_every 50
