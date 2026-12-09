@@ -30,6 +30,9 @@ ap.add_argument("--k", type=int, default=10)
 ap.add_argument("--gaba_T", type=int, default=5_000_000)
 ap.add_argument("--lr", type=float, default=0.05)
 ap.add_argument("--run_id", required=True)
+ap.add_argument("--no_val", action="store_true",
+                help="no validation pass (it runs the test set through the training forward, which increments the GABA counters); accuracy comes from a read-only evaluation instead (--eval_every)")
+ap.add_argument("--eval_every", type=int, default=50, help="with --no_val: read-only test evaluation every N epochs")
 args = ap.parse_args()
 
 extras = dict(
@@ -60,6 +63,11 @@ json.dump(dict(vars(args), dataset="Cached_ConvMixer_CIFAR10 (all 10 classes, jo
           open(os.path.join(run_dir, "config.json"), "w"), indent=1)
 
 
+from sdm_logging.callback import readonly_forward  # noqa: E402  (read-only: does not touch the GABA counters)
+TEST_X, TEST_Y = torch.load("data/ConvMixerEmbeddings/CIFAR10/all_data_test.pt")
+TEST_X, TEST_Y = TEST_X.float(), torch.as_tensor(TEST_Y).long()
+
+
 class IIDLog(pl.Callback):
     def __init__(self):
         self.t0 = time.perf_counter()
@@ -86,6 +94,23 @@ class IIDLog(pl.Callback):
         n = len(batch[0])
         self.active_sum += d
         self.n_seen += n
+
+    def on_train_epoch_end(self, trainer, m, *a):
+        ep = trainer.current_epoch
+        if not args.no_val or not (ep == 0 or (ep + 1) % args.eval_every == 0 or ep + 1 == args.epochs):
+            return
+        with torch.no_grad():
+            _, post, logits = readonly_forward(m, TEST_X)
+        tk = m.sdm_module.top_k
+        gr = torch.clamp(-1 + 2 / tk.linear_coef_threshold * tk.neuron_activation_counters, -1, 1)
+        n_act = (post > 0).sum(1).float()
+        rec = dict(type="eval", epoch=ep, elapsed_s=round(time.perf_counter() - self.t0, 1),
+                   test_acc=float((logits.argmax(1) == TEST_Y).float().mean()),
+                   frac_gaba_switched=float((gr >= 1).float().mean()), gaba_response_mean=float(gr.mean()),
+                   dead_test=int(((post > 0).sum(0) == 0).sum()), n_active_mean_test=float(n_act.mean()),
+                   n_active_max_test=int(n_act.max()))
+        self.f.write(json.dumps(rec) + "\n")
+        self.f.flush()
 
     def on_validation_epoch_start(self, trainer, m):
         if trainer.sanity_checking:
@@ -124,9 +149,11 @@ class IIDLog(pl.Callback):
 
 
 trainer = pl.Trainer(logger=False, max_epochs=args.epochs, check_val_every_n_epoch=1, num_sanity_val_steps=0,
+                     limit_val_batches=0 if args.no_val else 1.0,
                      enable_progress_bar=False, gpus=None, callbacks=[IIDLog()], checkpoint_callback=False,
                      deterministic=True)
 t0 = time.perf_counter()
 trainer.fit(model, dm)
 torch.save(model.state_dict(), os.path.join(run_dir, "state_final.pt"))
+torch.save(model.sdm_module.top_k.neuron_activation_counters.clone(), os.path.join(run_dir, "counters_final.pt"))
 print(f"WALL {time.perf_counter() - t0:.1f}s", flush=True)

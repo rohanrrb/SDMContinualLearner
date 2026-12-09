@@ -249,6 +249,7 @@ class SDMPlasticityLogger(pl.Callback):
         self.log_time += time.perf_counter() - t0
 
     WRITE_STEPS = True
+    EVAL_EVERY = 0  # >0: read-only accuracy on every seen task every EVAL_EVERY epochs (record type 'eval')
     STEP_FIELDS = ["train_loss", "n_grad_neurons", "max_sim_mean", "topk_gap_mean", "n_active_mean",
                    "batch_unique_winners", "_bad_grad_mass", "_max_switched_active", "_max_active", "_correct", "_n"]
 
@@ -319,6 +320,7 @@ class SDMPlasticityLogger(pl.Callback):
             gr = gaba_response(model.sdm_module.top_k)[0]
             rec = dict(type="epoch", epoch=ep, task=t, epoch_in_task=ep_in_task,
                        train_acc_current_task=self.ep_correct / max(self.ep_n, 1),
+                       train_loss_mean=float(S[:, 0].mean()),
                        dead_current_task=int((w == 0).sum()),
                        n_active_mean=self.ep_active_sum / max(self.ep_n, 1),
                        n_active_max=self.ep_active_max,
@@ -347,6 +349,13 @@ class SDMPlasticityLogger(pl.Callback):
                 acc = float((pred == self.test_y[t]).float().mean())
                 self._emit(dict(type="learning_speed", task=t, epoch=ep, epoch_in_task=ep_in_task,
                                 test_acc_current_task=acc))
+
+            # Periodic read-only accuracy on every seen task (replaces the repo's validation pass, which
+            # runs test images through the training forward and so increments the GABA counters).
+            if self.EVAL_EVERY and (ep_in_task == 1 or ep_in_task % self.EVAL_EVERY == 0):
+                accs = [float((self._predict_seen(model, self.test_x[j], t)[0] == self.test_y[j]).float().mean())
+                        for j in range(t + 1)]
+                self._emit(dict(type="eval", task=t, epoch=ep, epoch_in_task=ep_in_task, acc_seen=accs))
 
             if ep_in_task == self.E:
                 if t == 0 and not self.switch_done:

@@ -44,6 +44,8 @@ ap.add_argument("--no_val", action="store_true",
                 help="no per-epoch validation pass: the repo's pass runs the test sets through the real forward, "
                      "which increments the GABA counters; the logger's task-end evaluation is read-only either way")
 ap.add_argument("--no_step_log", action="store_true", help="do not write per-step records to metrics.jsonl")
+ap.add_argument("--eval_every", type=int, default=0,
+                help="read-only accuracy on all seen tasks every N epochs (record type eval); does not touch the GABA counters")
 ap.add_argument("--split_subdir", default=None,
                 help="custom task order: folder under data/splits/ConvMixerEmbeddings/ with split_{train,test}_{0-4}.pt (e.g. CIFAR10_VehLast)")
 args = ap.parse_args()
@@ -112,6 +114,7 @@ if not args.no_log:
     )
     if args.no_step_log:
         SDMPlasticityLogger.WRITE_STEPS = False
+    SDMPlasticityLogger.EVAL_EVERY = args.eval_every
     logger_cb = SDMPlasticityLogger(run_dir, model_params, cfg_extra, args.seed, split_dir,
                                     "data/ConvMixerEmbeddings/CIFAR10/all_data_test.pt",
                                     pretrained=args.load_path is not None)

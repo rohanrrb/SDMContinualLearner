@@ -5,6 +5,7 @@
 # the file holds the line "#END".
 cd "$(dirname "$0")/.."
 P=$1; Q=$2; S=$Q.started; touch $S
+.venv/bin/python scripts/env_lock.py || { echo "env lock failed: fix the environment before queueing"; exit 1; }
 while true; do
   running=$(jobs -rp | wc -l)
   if [ $running -lt $P ]; then

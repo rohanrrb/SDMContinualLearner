@@ -407,6 +407,38 @@ s = 5M run), good again at 0.5–0.6. **k × s map queued** to locate the valley
 ρ ∈ {0.01, 0.05, 0.1, 0.15, 0.25, 0.35, 0.8}, full length, held-out score (`scripts/smap_jobs.txt`, run ids
 `smap_k{k}_r{ρ}`).
 
+## Final results: k × ρ sweep (E7, planned 2026-12-08, written before launch)
+
+**What is tested.** Whether each method's effect holds across k and the switch point, with nothing tuned on the
+test set. This is the main results table. Scope decisions (agreed 2026-12-08): no pre-training (a pretrain row
+would need one ImageNet32 pre-training per method × k); homeostatic and flyout are not rerun (clear negatives in
+E4, homeostatic tuned in E6 only matches tuned SDMLP; shown as the earlier E4 comparison, which used the leaky
+protocol); NGA to be added once defined. This departs from the four-cell evaluation grid on purpose.
+
+| | |
+|---|---|
+| Methods | SDMLP; maturation (U = 10⁶ · k/10, scaled with k as in E6); switch loss (lifetime f, two-sided, α = 0.03, tuned at k = 10 only); neurogenesis (E4d defaults: 400 neurons, +50 every 700 epochs) |
+| Grid | k ∈ {1, 10, 25} × ρ ∈ {0, 0.01, 0.2}; 5 orderings each (ordinal, 3, 15, 27, 97), seed 0; 180 runs |
+| Switch point | ρ = s / images the counters see in task 1. With no validation pass that is 10,000 × 2,000 = 20M, so s = ρ · 20M: ρ 0 → s = 1 (no switch: only the first batch is dense), ρ 0.01 → 200k (paper: 250k), ρ 0.2 → 4M (inside the dip of the k × s map; E3a's 5M was ρ ≈ 0.21) |
+| Protocol | no pre-training, 2,000 epochs/task, SGD lr 0.05, batch 128, CIFAR-10 test sets. **`--no_val`**: upstream's per-epoch validation pass runs test images through the training forward and increments the GABA counters (no `self.training` check in `TopK_Act`), so test images would steer the switch and every counter-based method. Not comparable with E3/E4 numbers, which had the leak; SDMLP is rerun inside the grid. |
+| Upper bound | joint training on all 10 classes, same step budget, k ∈ {1, 10, 25}, s = 200k, leak-free (`run_iid.py --no_val`) |
+| Logging | `--no_step_log`; `--eval_every 50`: read-only accuracy on every seen task every 50 epochs (record type `eval`), replacing the validation curves; epoch records carry `train_loss_mean`. A/B check: a run with eval every epoch ends with bit-identical weights and accuracy matrix to one without. |
+| Jobs | `scripts/make_ks_jobs.py` → `scripts/ks_jobs_A.txt` (SDMLP, maturation, joint bound) and `scripts/ks_jobs_B.txt` (switch loss, neurogenesis); run ids `e7_<method>_k<k>_rho<ρ>[_splitS]`, `e7_iid_k<k>_rho0.01` |
+
+**Metrics (fixed before the results).** Per config, mean ± sd over the 5 orderings:
+- A = mean_j R[T, j] (final accuracy) and F (Chaudhry et al. 2018) from `acc_matrix.npy`; plasticity = mean_t R[t, t].
+- Dead: zero wins on the 10,000 test images at the final checkpoint; died: active at an earlier task end; near-dead: rate < 0.1 · k/N.
+- Lifetime sparsity: per-neuron rate over the 10,000 test images; summarised by Gini and the near-dead fraction.
+- Comparison with SDMLP: paired by ordering (same 5 orderings): mean difference ± sd and how many of 5 orderings it wins.
+- Secondary: read-k with a **fixed rule, k_read = 10 · k**, on final checkpoints. (The 10× rule was picked in E4e after looking at test accuracy; it is fixed here, not re-chosen.)
+
+**Predictions (Claude's, written before the runs).**
+1. ρ 0 vs 0.01: A within ±0.03 for SDMLP at every k; more dead or near-dead neurons at ρ 0.
+2. ρ 0.2: SDMLP at k = 10 collapses (≈0.3, as E3a), k = 1 less so (≈0.55); k = 25 like k = 10.
+3. Neurogenesis is hurt by a late switch (E6: 0.32 for every late-switch config): worst method at ρ 0.2.
+4. Maturation and the switch loss help most at k = 10 and 25, ρ 0.01 (+0.03 to +0.05); little change at k = 1.
+5. No method beats SDMLP by more than 0.02 at k = 1.
+
 ## Earlier experiments
 
 ### E1b. Plasticity analysis of the E1 runs ("step 2")
@@ -533,6 +565,13 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | `heldout/analyze_heldout.py`, `analysis/heldout_summary.json` | E2 per-class interference analysis and its output |
 | `scripts/short_cl.sh`, `scripts/pretrain_then_cl.sh`, `scripts/vehlast_cl.sh`, `heldout/make_vehlast_split.sh` | E2 drivers |
 | `run_iid.py` | E3 capacity control: from-scratch SDMLP trained jointly on all 10 CIFAR-10 classes; per-epoch accuracy, dead neurons (train/test), GABA progress → `runs/<run_id>/iid_metrics.jsonl` |
+| `run_iid.py --no_val --eval_every N` | E7 joint bound without the validation leak: read-only test evaluation every N epochs (`type: eval` records), final GABA counters in `counters_final.pt` |
+| `run_logged.py --eval_every N`, `sdm_logging/callback.py` (`EVAL_EVERY`, `train_loss_mean`) | E7: read-only accuracy on every seen task every N epochs (record `eval`), mean training loss in epoch records |
+| `scripts/make_ks_jobs.py`, `scripts/ks_jobs_{A,B}.txt` | E7 final-results sweep (k × ρ × method), one job file per machine; `--add NAME "RUNNER KNOBS"` writes a new method's job file (C) from the same template |
+| `scripts/env_lock.py`, `scripts/env_lock.json`, `requirements.lock.txt` | E7 lock: Python 3.9, exact core package versions, SHA-256 of every protected code file and data file; checked before every job by `scripts/run_one.sh` and `scripts/queue.sh`. Written only on the reference machine (`--write --i-am-the-reference-machine`) |
+| `scripts/golden_check.py`, `scripts/golden_reference.json` | E7: four short jobs (SDMLP, switch loss, neurogenesis, maturation) compared tensor by tensor with the reference machine: PASS (exact) / PASS (close) / FAIL |
+| `analysis/e7_results.py`, `analysis/e7_scorers/` | E7 scorer: the pre-registered metrics for every `e7_*` run; re-scores each final checkpoint and refuses runs whose re-scored accuracy differs from the logged one; per-method inference plugins in `analysis/e7_scorers/<method>.py` |
+| `e7/` (`README.md`, `GUIDE.md`, `AGENT_PROMPT.md`) | E7 handoff: rules and checks for the second machine and for a new method; the verification prompt for its coding agent |
 | `scripts/e3_launch.sh` | Driver for No-pretrain 1k k=10 (E3c), the s=5M runs (E3a/b) and the iid controls |
 | `scripts/e3de_launch.sh` | Driver for Pretrain 1k k=1 (E3d) and No-pretrain 1k k=1 (E3e); waits for the E3 batch to finish |
 | `run_variant.py`, `scripts/e4_queue.sh`, `scripts/e4_queue.txt` | E4 method variants (maturation, homeostatic, flyout, neurogenesis) and their queue |
