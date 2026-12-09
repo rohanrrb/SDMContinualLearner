@@ -13,7 +13,7 @@ git clone -b plasticity-experiments https://github.com/rohanrrb/SDMContinualLear
 curl -L -o e7_data.tar.gz https://github.com/rohanrrb/SDMContinualLearner/releases/download/e7-data/e7_data.tar.gz   # data is not in git (GitHub release e7-data, 417 MB)
 tar -xzf e7_data.tar.gz
 uv venv -p 3.9 .venv && uv pip install --python .venv/bin/python -r requirements.lock.txt
-.venv/bin/python scripts/env_lock.py        # expect: env lock OK, lock sha256 403521dd23f91720
+.venv/bin/python scripts/env_lock.py        # expect: env lock OK, lock sha256 e21d643a57b54560
 .venv/bin/python scripts/golden_check.py    # expect: PASS (exact)
 ```
 

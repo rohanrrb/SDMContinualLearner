@@ -48,7 +48,16 @@ ap.add_argument("--eval_every", type=int, default=0,
                 help="read-only accuracy on all seen tasks every N epochs (record type eval); does not touch the GABA counters")
 ap.add_argument("--split_subdir", default=None,
                 help="custom task order: folder under data/splits/ConvMixerEmbeddings/ with split_{train,test}_{0-4}.pt (e.g. CIFAR10_VehLast)")
+ap.add_argument("--n_data_splits", type=int, default=None,
+                help="override how many split_{train,test}_i.pt files the data module builds (default 5); use with "
+                     "--split_subdir pointing at a directory with that many split files (NGA schedule-length sweep)")
+ap.add_argument("--all_test_path", default=None,
+                help="override the probe-set source file (default: the CIFAR-10 test set); point it at a held-out "
+                     "training-image pool for test-free tuning runs (NGA tuning queues)")
 args = ap.parse_args()
+if args.n_data_splits is not None:
+    import py_scripts.dataset_params as _dp
+    _dp.cached_convmixer_cifar10_general_settings["num_data_splits"] = args.n_data_splits
 
 dataset = DataSet.SPLIT_Cached_ConvMixer_CIFAR10 if args.split_seed is None else \
     DataSet[f"SPLIT_Cached_ConvMixer_CIFAR10_RandSeed_{args.split_seed}"]
@@ -116,7 +125,7 @@ if not args.no_log:
         SDMPlasticityLogger.WRITE_STEPS = False
     SDMPlasticityLogger.EVAL_EVERY = args.eval_every
     logger_cb = SDMPlasticityLogger(run_dir, model_params, cfg_extra, args.seed, split_dir,
-                                    "data/ConvMixerEmbeddings/CIFAR10/all_data_test.pt",
+                                    args.all_test_path or "data/ConvMixerEmbeddings/CIFAR10/all_data_test.pt",
                                     pretrained=args.load_path is not None)
     callbacks.append(logger_cb)
     print("RUN DIR:", run_dir, flush=True)

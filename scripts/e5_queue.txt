@@ -1,0 +1,16 @@
+# <run_prefix> <script> <args>  (all: no pre-training, k=10, s=500k = the No-pretrain 1k k=10 grid cell)
+nga0_fixed_k10 run_nga.py --preset NGA-0 --seed 0 --k 10 --gaba_T 500000
+nga1_commit_k10 run_nga.py --preset NGA-1 --seed 0 --k 10 --gaba_T 500000
+nga2_novelty_k10 run_nga.py --preset NGA-2 --seed 0 --k 10 --gaba_T 500000
+nga3_breadth_k10 run_nga.py --preset NGA-3 --seed 0 --k 10 --gaba_T 500000
+nga4_full_k10 run_nga.py --preset NGA-4 --seed 0 --k 10 --gaba_T 500000
+nga4_full_k1 run_nga.py --preset NGA-4 --seed 0 --k 1 --gaba_T 500000
+nga5_sparsemax_k10 run_nga.py --preset NGA-5 --seed 0 --k 10 --gaba_T 500000
+nga6_entmax_k10 run_nga.py --preset NGA-6 --seed 0 --k 10 --gaba_T 500000
+nga7_shufnov_k10 run_nga.py --preset NGA-7 --seed 0 --k 10 --gaba_T 500000
+nga8_shufbr_k10 run_nga.py --preset NGA-8 --seed 0 --k 10 --gaba_T 500000
+nga4a_norecruit_k10 run_nga.py --preset NGA-4-no_recruitment --seed 0 --k 10 --gaba_T 500000
+nga4b_nonovelty_k10 run_nga.py --preset NGA-4-no_novelty --seed 0 --k 10 --gaba_T 500000
+nga4c_nobreadth_k10 run_nga.py --preset NGA-4-no_breadth --seed 0 --k 10 --gaba_T 500000
+nga4d_noplastic_k10 run_nga.py --preset NGA-4-no_plasticity --seed 0 --k 10 --gaba_T 500000
+nga4e_emacommit_k10 run_nga.py --preset NGA-4-ema_commitment --seed 0 --k 10 --gaba_T 500000

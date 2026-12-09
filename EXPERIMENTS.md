@@ -463,6 +463,314 @@ Joint training (upper bound): 0.838 / 0.854 / 0.888 at k = 1 / 10 / 25.
   direction, larger than predicted at k = 25 (+0.067). (5) wrong, narrowly: maturation +0.027 at k = 1, 5/5.
   (3) awaits file B.
 
+## NGA: Novelty-Gated Assemblies (started 2026-12-07)
+
+A modular alternative to SDMLP's top-k/GABA-switch, motivated by this fork's own E4 findings:
+methods that steer activity away from already-committed neurons and/or add fresh capacity beat
+the baseline (Maturation +0.039, Neurogenesis +0.049), while methods that rebalance usage
+indiscriminately or protect everything uniformly hurt (Homeostatic −0.124, Flyout −0.048). NGA
+generalizes "recruit the uncommitted, protect the committed" into a continuous, task-blind
+mechanism that **replaces** the GABA schedule outright (an optional `gaba_mode="compatible"` keeps
+the original schedule for controlled recruitment-only comparisons).
+
+For each input, NGA computes SDM's own similarity scores unchanged, estimates novelty from them
+(default: `1 - max(similarity)`), reads each neuron's commitment (default: the same
+`neuron_activation_counters` buffer the GABA switch already uses), adjusts recruitment scores
+toward uncommitted neurons in proportion to novelty, derives a bounded assembly breadth from
+novelty, gates activity (adaptive top-k / sparsemax / entmax), and scales each neuron's learning
+rate down in proportion to its commitment. Every stage is an independently-selectable module (see
+`NGA/config.py:NGAConfig` for the full field list and `NGA/config.py:PRESETS` for every experiment
+below). Code: `NGA/` (modules) + `run_nga.py` (CLI/runner, mirrors `run_variant.py`'s pattern) +
+`sdm_logging/nga_callback.py` (logger subclass).
+
+### Implementation decisions and deviations
+
+1. **Installed as a `models.TopK_Act.Top_K.forward` monkeypatch**, like `run_variant.py`'s
+   existing variants, not a new model class — keeps `model.sdm_module.fc1` / `.top_k` /
+   `.purkinje_layer` intact, so `sdm_logging/readout_test.py` and `run_iid.py`'s `IIDLog` work on
+   NGA checkpoints unmodified (both hardcode those attribute paths).
+2. **Default commitment measure reuses `neuron_activation_counters`.** `k_approach` stays
+   `"GABA_SWITCH_ACT_BIN"` even in `gaba_mode="off"` so `Top_K.__init__` still allocates the
+   counter and `BaseModel.on_save_checkpoint`/`reload_neuron_activation_counters` keep
+   persisting/reloading it through `--load_path` for free. Non-default commitment measures and
+   novelty-calibration running stats get their own state (`NGA/state.py:NGAState`), persisted via
+   a monkeypatched wrapper around those same two methods — deliberately *not* via
+   `register_buffer`, since that would hit strict `load_state_dict` key-matching the moment a
+   checkpoint without those exact keys (e.g. a plain pretrained one) is loaded.
+3. **Eval/validation passes never mutate commitment or novelty-calibration state** (counter
+   increments, novelty running-stat updates, the post-batch commitment update are all guarded by
+   `self.training`). This is a deliberate departure from upstream `Top_K.forward`, which increments
+   `neuron_activation_counters` on every pass, train or eval — a known, documented quirk
+   (`docs/LOGGING_SPEC.md`) shared by every prior SDMLP/E4 result. It matters more for NGA since
+   commitment actively drives recruitment/breadth/plasticity, not just a GABA-ramp threshold, so
+   the spec's no-eval-mutation requirement is honored exactly rather than reproducing the quirk.
+   One consequence: `gaba_mode="compatible"` matches unpatched upstream math exactly in
+   **training**-mode (verified by `test_baseline_equivalence`), but not bit-for-bit on eval passes.
+4. **Two different gate gradient conventions, deliberately.** `AdaptiveTopKGate` uses the same
+   detached-threshold, straight-through convention as the upstream subtract mechanism (and
+   `run_variant.py`'s variants) — gradient 1 on survivors, 0 elsewhere, regardless of support size.
+   Sparsemax/entmax instead use the textbook-exact analytical gradient (a custom
+   `torch.autograd.Function`, not autograd-through-the-bisection-loop, which would be both
+   expensive and actually gradient-free through its boolean branching). This is what makes the
+   literature's "zero gradient at support size 1" problem genuinely appear in
+   `gate_mode="direct"` and genuinely get fixed by `gate_mode="multiplicative"`
+   (`h = g * relu(raw)`) — verified by `test_gate_support1_grad`. A detached-threshold sparsemax
+   would not exhibit this problem, making the two modes indistinguishable, which is not what the
+   spec asks the experiments to isolate.
+5. **No `entmax` package is installed** (`requirements.txt` has scipy, not entmax) and this
+   environment has no assumed path to install one, so sparsemax and alpha-entmax are implemented
+   inline in `NGA/gates.py` (standard bisection forward, closed-form analytical backward).
+6. **Selective plasticity is a gradient hook** registered once per model instance on
+   `fc1.weight`/`purkinje_layer.weight`, firing inside `manual_backward` — before
+   `clip_grad_norm_` and `opt.step()` — so grad clipping and (for SGDM) the optimizer's momentum
+   buffer act on the already-scaled gradient, making the per-neuron scaling actually reach the
+   parameter update (verified by `test_plasticity_reaches_update`, SGD and SGDM).
+7. **The existing logger's hard sanity assertion does not hold for adaptive breadth, and is
+   disabled outside `gaba_mode="compatible"`.** The plan originally assumed the parent's check
+   (support size among *fully-GABA-switched* neurons ≤ k) would already hold for NGA's default
+   commitment measure, reasoning that broad assemblies on novel inputs should be mostly
+   *uncommitted* neurons. **This assumption was wrong** — confirmed empirically on the first real
+   GPU run (2026-12-07): with `breadth_mode="linear"` (NGA-3 and everything built on NGA-4),
+   assemblies routinely widen to 50 neurons for novel inputs, and with `recruitment_lambda=0.5`
+   committed neurons regularly make up 11–17 of those 50 just from raw similarity — recruitment's
+   additive bonus isn't strong enough to always displace them, and there's no reason it should be:
+   the check assumes a fixed-width assembly (plain top-k/GABA-switch, where total active count is
+   already capped at k, so trivially at most k of those can be committed), which stops applying
+   the moment breadth is allowed to exceed k at all — that's the entire premise of adaptive
+   breadth, not a defect in it. `SDMPlasticityLogger.__init__` now sets `self._assert_switched_le_k
+   = True` (preserving this check exactly for SDMLP/E4, which never violate it) and the assertion
+   is now conditional on that flag; `NGAPlasticityLogger.on_train_epoch_end` sets it to
+   `cfg.gaba_mode == "compatible"` fresh each epoch before calling `super()` — true only in
+   compatible mode, where breadth genuinely is fixed at k and the check is correct again. The real
+   invariant for `gaba_mode="off"` is the ceiling `NGAPlasticityLogger` itself added: raw
+   active-neuron count ≤ `breadth_max`, a real hard ceiling for `adaptive_topk` (exact support-size
+   control via sort+gather). For sparsemax/entmax, temperature controls support size only
+   approximately (the spec's own "fixed temperature does not guarantee fixed support size") — a
+   fixed multiplier on `breadth_max` was tried (1.5×) and still fired as a nuisance failure on a
+   longer run (76 active vs. a 75 ceiling for a 50 target; an earlier, shorter run had only reached
+   51–53), i.e. the overshoot isn't a fixed percentage and grows with schedule length. So for
+   sparsemax/entmax specifically, exceeding `breadth_max` is logged (`type="nga_breadth_overshoot"`)
+   rather than asserted on, and the only hard assertion left is `max_support <= N/2` — unambiguously
+   pathological, matching what the documented s=5M dense-phase failure (near-total collapse)
+   actually looks like, nowhere near a few dozen neurons over a 50-neuron target.
+   `NGAPlasticityLogger(SDMPlasticityLogger)` otherwise
+   calls `super()` first (keeping accuracy/assemblies/drift/checkpoints unchanged) and adds
+   per-step/per-task metrics: novelty (raw + calibrated), breadth and support-size distributions
+   (mean/p50/p90/p99/max, to catch transient broad phases), commitment distribution and remaining
+   capacity, fraction of novel-probe-input activity on uncommitted neurons, and a weight-drift/
+   commitment correlation. No file this subclass produces replaces an existing one.
+8. **Pretrain-row (SGDM-momentum) NGA runs are deferred**, exactly mirroring E4a–d's own scope
+   (No-pretrain row only so far). The plasticity hook is already momentum-correct and tested.
+9. Hyperparameter defaults chosen (not derived from prior art, flagged as our choices):
+   `recruitment_lambda=0.5`; `breadth_min=10` (=k), `breadth_max=50` (5% of N=1000, deliberately
+   far below the s=5M/0.294 regime); `plasticity_p_min=0.1`; `commitment_c0=500000` (matches the
+   existing GABA `s`); `entmax_alpha=1.5`; `novelty_topm=5`; gate temperature `= base_temp/breadth`
+   (the spec flags "temperature ≠ support size" as unresolved; this is our choice).
+10. "No novelty-conditioning" ablation strips only recruitment's `nu` term (breadth stays
+    novelty-dependent). Default commitment stays cumulative-count (no decay); `NGA-4-ema_commitment`
+    is a side-comparison preset, not an ablation of the shipped default.
+
+### Experiment presets (`NGA/config.py:PRESETS`)
+
+| ID | Config name | Change vs previous | Motivation | Run ids (queued, not yet launched) |
+|---|---|---|---|---|
+| NGA-0 | `NGA-0` | fixed top-k, no GABA annealing (pure sanity baseline) | isolates the cost of skipping the GABA ramp's dense warm-up phase | `nga0_fixed_k10[_splitS]` |
+| NGA-1 | `NGA-1` | + commitment-only recruitment (no novelty term) | tests recruitment alone, the piece most structurally similar to Maturation/Neurogenesis | `nga1_commit_k10[_splitS]` |
+| NGA-2 | `NGA-2` | + novelty-conditioned recruitment | adds the E1b-validated novelty signal (~0.09 max-sim drop at task starts) | `nga2_novelty_k10[_splitS]` |
+| NGA-3 | `NGA-3` | + novelty-dependent breadth | tests adaptive breadth; highest-risk piece given the documented s=5M failure | `nga3_breadth_k10[_splitS]` |
+| NGA-4 | `NGA-4` | + commitment-dependent plasticity = **full NGA** (adaptive top-k) | combines recruitment + protection, our best guess at the strongest variant | `nga4_full_k10[_splitS]`, `nga4_full_k1[_splitS]` |
+| NGA-5 | `NGA-5` | full NGA, gated-sparsemax instead of adaptive top-k | smoothness/engineering comparison | `nga5_sparsemax_k10[_splitS]` |
+| NGA-6 | `NGA-6` | full NGA, alpha-entmax | smoothness/engineering comparison | `nga6_entmax_k10[_splitS]` |
+| NGA-7 | `NGA-7` | full NGA, shuffled novelty (control) | should underperform NGA-4 if novelty is doing real work | `nga7_shufnov_k10[_splitS]` |
+| NGA-8 | `NGA-8` | full NGA, shuffled breadth (control) | should underperform NGA-4 if adaptive breadth is doing real work | `nga8_shufbr_k10[_splitS]` |
+| — | `NGA-4-no_recruitment` | full NGA minus recruitment bonus | ablation | `nga4a_norecruit_k10[_splitS]` |
+| — | `NGA-4-no_novelty` | full NGA minus novelty-conditioning (commitment-only recruitment) | ablation | `nga4b_nonovelty_k10[_splitS]` |
+| — | `NGA-4-no_breadth` | full NGA minus adaptive breadth (fixed k) | ablation; plausibly the safest strong performer | `nga4c_nobreadth_k10[_splitS]` |
+| — | `NGA-4-no_plasticity` | full NGA minus selective plasticity | ablation | `nga4d_noplastic_k10[_splitS]` |
+| — | `NGA-4-ema_commitment` | full NGA, EMA (decaying) commitment instead of cumulative count | robustness side-comparison, not an ablation of the shipped default | `nga4e_emacommit_k10[_splitS]` |
+
+All No-pretrain, k=10, s=500k unless noted (`nga4_full_k1` adds the k=1 cell). Queue:
+`scripts/e5_queue.sh` + `scripts/e5_queue.txt`, same structure as `scripts/e4_queue.sh`. **Not yet
+launched** — pending review of this table and the feasibility assessment below. Also planned, not
+yet queued: the full 4-cell evaluation grid, a stream-length robustness sweep (1/10/100/2000
+epochs/task, unchanged hyperparameters), and E2-style incomplete-pretraining reuse.
+
+### Pre-launch correctness tests (`NGA/tests/`, run via `NGA/tests/run_all.py`)
+
+One test per required property in the implementation spec's section 7: `test_baseline_equivalence`
+(NGA-0/`gaba_mode=compatible` vs. unpatched upstream, training-mode only — see deviation #3 above),
+`test_gate_support1_grad` (sparsemax/entmax zero-gradient-at-support-1 and the multiplicative
+fix), `test_plasticity_reaches_update` (per-neuron scaling survives clipping/momentum, SGD and
+SGDM), `test_checkpoint_roundtrip` (full NGA state through both the Lightning and logger
+checkpoint paths, plus the retain-vs-reset choice), `test_commitment_accumulation` (every measure
+× normalizer vs. closed form), `test_recruitment_prefers_uncommitted`, `test_breadth_behavior`
+(monotonicity/bounds per mode, the breadth_max regression guard, shuffled preserves the value
+multiset), `test_no_leakage` (static source check: no task-ID/label/test-data reference anywhere
+in the forward/calibration path), `test_eval_no_mutation`, `test_config_scale_validation`.
+
+**Run status (2026-12-07):** 6/10 pass in this session's environment (`test_commitment_accumulation`,
+`test_recruitment_prefers_uncommitted`, `test_breadth_behavior`, `test_gate_support1_grad`,
+`test_config_scale_validation`, `test_no_leakage` — everything that doesn't need to construct a
+real model). The remaining 4 (`test_baseline_equivalence`, `test_plasticity_reaches_update`,
+`test_checkpoint_roundtrip`, `test_eval_no_mutation`) construct a real `SDM`/`BaseModel` instance
+and could not be run here: this session's shared environment has no working PyTorch Lightning
+(the `pytorch_lightning` package present resolves to an empty/stub module — `pl.LightningModule`,
+`pl.Callback` etc. don't exist — and a fresh install is blocked by a system OpenSSL/Python ABI
+mismatch unrelated to this repo). They are implemented and manually reviewed but **not yet
+verified by execution**; run `.venv/bin/python NGA/tests/run_all.py` on a machine with this repo's
+real environment (e.g. the Mac environment in the Environment section below) before trusting
+anything built on top of them.
+
+### Feasibility assessment
+
+Grounded in `results.md`: SDMLP 0.545, Maturation 0.584 (+0.039), Neurogenesis 0.594 (+0.049),
+Homeostatic 0.421 (−0.124), Flyout 0.497 (−0.048).
+
+- **Likely to help:** NGA-1/NGA-2 are structurally close to what already worked (steering activity
+  away from saturated capacity). **NGA-4 (full)** is the highest-confidence candidate to beat
+  0.545 and plausibly rival/beat Neurogenesis's 0.594 — it both routes new material away from
+  committed neurons *and* slows weight change specifically in committed neurons/output rows, a
+  targeted version of what Flyout attempted indiscriminately (and which hurt, likely because it
+  protected all wrong-class weights everywhere rather than selectively by commitment).
+  `NGA-4-no_breadth` is plausibly the single safest/best performer — recruitment + plasticity
+  without NGA-3's dense-phase risk.
+- **Likely to hurt or be flat:** NGA-0 removes the GABA ramp's early dense warm-up for
+  freshly-initialized random addresses; expect it at or below 0.545. NGA-7/NGA-8 (shuffled
+  controls) are expected to underperform NGA-4 by design — if they don't, that undercuts the
+  claimed mechanism.
+- **Genuinely uncertain:** NGA-3 (adaptive breadth) carries real risk given the documented
+  s=5M/0.294 failure; `breadth_max` bounds it, but the net effect of transient widening at task
+  boundaries is unclear without running it. NGA-5/NGA-6 are primarily a smoothness/engineering
+  comparison against adaptive top-k, with no strong accuracy-direction prior.
+
+## four_method_sweep, Part B (switch-loss + neurogenesis, k × ρ, started 2026-12-08)
+
+*Note (merge, 2026-12-09): these runs used this branch's own copies of `run_logged.py`, `run_variant.py`, `run_iid.py` and `sdm_logging/callback.py` (based on the 2026-12-07 commit, before the E7 lock), not the locked E7 code. They are an independent replication of E7 file B, not rows of the E7 table. The merge keeps the locked versions of those four files.*
+
+A k×ρ sweep, ported from a collaborator's `plasticity-experiments` branch (`e7/` there — renamed
+`four_method_sweep` here to avoid colliding with this repo's own unrelated `e7_*`/`make_e7_*`
+files, which are the NGA structural-ablation sweep above, not this). The full sweep is 4 methods
+(SDMLP, maturation, switch-loss, neurogenesis) × k ∈ {1, 10, 25} × ρ ∈ {0, 0.01, 0.2}, split into
+two halves across two people: job A (SDMLP + maturation) and **job B, run here (switch-loss +
+neurogenesis)** — 2 methods × 9 configs = 18 configs, each run across 5 orderings (ordinal +
+`--split_seed` 3/15/27/97) = 90 runs. No pre-training, 1000-neuron SDMLP, frozen ConvMixer
+embeddings, Split-CIFAR10 (5 tasks × 2 classes), SGD lr 0.05, batch 128, 2000 epochs/task, seed 0 —
+same base setup as the rest of this fork's no-pretrain row.
+
+ρ is the GABA switch point as a fraction of task-1 image count under `--no_val` (10,000
+images/task × 2000 epochs = 20,000,000): `gaba_T = round(ρ × 20,000,000)` → ρ=0→`1`,
+ρ=0.01→`200000`, ρ=0.2→`4000000`.
+
+**Protocol change — not comparable to any other row in this file.** `models/Base_Model.py`'s
+`validation_step` calls `self.forward(x, ...)`, which runs through `models/TopK_Act.py`'s
+unmodified, un-guarded `self.neuron_activation_counters += ...` — so every prior run in this repo
+(the evaluation grid, E1–E4, NGA's `gaba_mode="compatible"` runs) has validation-set images
+silently counting toward the GABA-switch counter during training, changing *when* the model
+switches, not just what gets reported. (NGA's own forward replacement already guards this by
+`self.training` for NGA itself — see the NGA section above — but that fix was never ported to
+`run_logged.py`/`run_variant.py`.) This sweep instead adds `--no_val` (`limit_val_batches=0`),
+skipping validation during training entirely; `sdm_logging/callback.py`'s task-end accuracy
+(`overall_acc_seen`) is unaffected either way, since it's computed in `on_train_epoch_end`, a
+training-loop hook that fires regardless of whether validation runs. `--eval_every 50` adds a
+periodic read-only accuracy check (`type="periodic_eval"` in `metrics.jsonl`) within each task, on
+top of the existing task-boundary accuracy. `--no_step_log` skips only the per-step
+`metrics.jsonl` I/O; the sanity-check assertions computed from the same per-step stats still run.
+
+Code: `run_variant.py --variant aux` (new; `--auxf life --aux_sided {one,two} --alpha`, minimal
+port of the collaborator's switch-loss — only the `life`/`weights`-mode/one-or-two-sided
+combination this sweep calls for, not their `batch`/`cls`/`sat` modes or `--aux_on threshold`).
+`--variant neurogenesis` already existed (E4d) — no changes.
+
+Queue: `scripts/make_four_method_sweep_queue.py` generates
+`scripts/four_method_sweep_{ordinal,rest}_queue.txt` (18 lines each), run through
+`scripts/stageC_launch_ordinal.sh` / `scripts/stageC_launch_rest.sh` **unmodified**. Scored by
+`analysis/four_method_sweep_results.py` → `analysis/four_method_sweep_results.md`.
+
+### Results
+
+18/18 configs finished all 5 orderings (2026-12-09). Mean ± sd over 5 orderings, from
+`analysis/four_method_sweep_results.py` → `analysis/four_method_sweep_results.md`:
+
+| Method | k | ρ | A | F | BWT | plasticity | dead_ever | gini |
+|---|---|---|---|---|---|---|---|---|
+| Switch loss (aux) | 1 | 0 | 0.279 ± 0.050 | 0.768 ± 0.138 | -0.768 ± 0.138 | 0.893 ± 0.082 | 21.400 ± 4.506 | 0.964 ± 0.004 |
+| Switch loss (aux) | 1 | 0.01 | 0.698 ± 0.047 | 0.219 ± 0.076 | -0.219 ± 0.076 | 0.873 ± 0.015 | 6.200 ± 4.147 | 0.817 ± 0.039 |
+| Switch loss (aux) | 1 | 0.2 | 0.255 ± 0.059 | 0.406 ± 0.082 | -0.406 ± 0.082 | 0.580 ± 0.116 | 0.000 ± 0.000 | 0.500 ± 0.087 |
+| Switch loss (aux) | 10 | 0 | 0.411 ± 0.057 | 0.709 ± 0.080 | -0.709 ± 0.080 | 0.977 ± 0.008 | 2.600 ± 0.548 | 0.822 ± 0.033 |
+| Switch loss (aux) | 10 | 0.01 | 0.630 ± 0.036 | 0.421 ± 0.052 | -0.421 ± 0.052 | 0.967 ± 0.006 | 0.000 ± 0.000 | 0.870 ± 0.015 |
+| Switch loss (aux) | 10 | 0.2 | 0.232 ± 0.026 | 0.935 ± 0.027 | -0.935 ± 0.027 | 0.980 ± 0.005 | 0.000 ± 0.000 | 0.366 ± 0.064 |
+| Switch loss (aux) | 25 | 0 | 0.449 ± 0.058 | 0.662 ± 0.079 | -0.662 ± 0.079 | 0.978 ± 0.007 | 0.200 ± 0.447 | 0.700 ± 0.023 |
+| Switch loss (aux) | 25 | 0.01 | 0.523 ± 0.032 | 0.568 ± 0.046 | -0.568 ± 0.046 | 0.977 ± 0.006 | 0.000 ± 0.000 | 0.783 ± 0.005 |
+| Switch loss (aux) | 25 | 0.2 | 0.202 ± 0.003 | 0.975 ± 0.005 | -0.975 ± 0.005 | 0.983 ± 0.004 | 0.000 ± 0.000 | 0.260 ± 0.071 |
+| Neurogenesis | 1 | 0 | 0.276 ± 0.012 | 0.646 ± 0.122 | -0.646 ± 0.122 | 0.792 ± 0.099 | 9.000 ± 1.000 | 0.990 ± 0.001 |
+| Neurogenesis | 1 | 0.01 | 0.828 ± 0.010 | 0.134 ± 0.022 | -0.134 ± 0.022 | 0.935 ± 0.008 | 5.400 ± 3.847 | 0.569 ± 0.010 |
+| Neurogenesis | 1 | 0.2 | 0.776 ± 0.041 | 0.228 ± 0.057 | -0.228 ± 0.057 | 0.958 ± 0.009 | 8.800 ± 3.271 | 0.508 ± 0.004 |
+| Neurogenesis | 10 | 0 | 0.304 ± 0.038 | 0.846 ± 0.055 | -0.846 ± 0.055 | 0.981 ± 0.007 | 0.000 ± 0.000 | 0.929 ± 0.005 |
+| Neurogenesis | 10 | 0.01 | 0.649 ± 0.056 | 0.400 ± 0.078 | -0.400 ± 0.078 | 0.970 ± 0.008 | 0.000 ± 0.000 | 0.752 ± 0.018 |
+| Neurogenesis | 10 | 0.2 | 0.566 ± 0.033 | 0.511 ± 0.049 | -0.511 ± 0.049 | 0.975 ± 0.007 | 0.000 ± 0.000 | 0.530 ± 0.007 |
+| Neurogenesis | 25 | 0 | 0.284 ± 0.044 | 0.876 ± 0.061 | -0.876 ± 0.061 | 0.985 ± 0.005 | 0.000 ± 0.000 | 0.858 ± 0.007 |
+| Neurogenesis | 25 | 0.01 | 0.426 ± 0.098 | 0.693 ± 0.130 | -0.693 ± 0.130 | 0.981 ± 0.007 | 0.000 ± 0.000 | 0.810 ± 0.010 |
+| Neurogenesis | 25 | 0.2 | 0.411 ± 0.070 | 0.710 ± 0.092 | -0.710 ± 0.092 | 0.979 ± 0.007 | 0.000 ± 0.000 | 0.546 ± 0.012 |
+
+ρ vs. accuracy is a valley at every k, for both methods: ρ=0.01 beats both ρ=0 and ρ=0.2 in
+every one of the 6 (method, k) cells — e.g. aux k=1: 0.279 (ρ=0) → 0.698 (ρ=0.01) → 0.255
+(ρ=0.2); neurogenesis k=1: 0.276 → 0.828 → 0.776. Same qualitative shape documented for
+SDMLP's own switch-point ratio in E6/E9. k=1 at ρ=0.01 is the best cell for both methods
+(neurogenesis 0.828, aux 0.698) — accuracy falls off monotonically as k increases at fixed ρ=0.01
+(k=1 → k=10 → k=25: aux 0.698 → 0.630 → 0.523; neurogenesis 0.828 → 0.649 → 0.426).
+
+## NGA-4-no_breadth k × ρ extension (started 2026-12-09)
+
+Extends the earlier k∈{1,10} × c0∈{250k,500k,1M} grid (`scripts/c0k_sweep_queue.txt`) to the same
+3×3 (k, ρ) grid as `four_method_sweep` Part B above, so NGA-4-no_breadth can be compared on the
+same axes: k∈{1,10,25}, ρ∈{0,0.01,0.2}, with `--nga_commitment_c0 = round(ρ × 20,000,000)` (same
+denominator as `four_method_sweep`'s ρ → `gaba_T`), `--gaba_T` held fixed at 500000 (the
+vestigial vanilla-SDMLP switch param, same choice `c0k_sweep_queue.txt` made). Uses
+`--no_val`/`--no_step_log`/`--eval_every 50` like `four_method_sweep` — **not comparable** to the
+earlier 6-cell c0k_sweep (no `--no_val` there).
+
+Code: no changes — `run_nga.py` already passes `--no_val` etc. through to `run_logged.py`
+unchanged (confirmed via one smoke test: `--preset NGA-4-no_breadth --no_val`, `WALL 16.7s`, clean).
+Queue: `scripts/make_nga4c_k_rho_queue.py` → `scripts/nga4c_k_rho_queue.txt` (9 lines, ordinal
+format). Scored by `analysis/nga4c_k_rho_results.py` → `analysis/nga4c_k_rho_results.md`.
+
+**Bug found, not yet fixed:** all 3 ρ=0 configs (`--nga_commitment_c0 1`) fail instantly —
+`NGA/config.py`'s `validate()` rejects `commitment_c0=1.0` as out of its plausible range `[100,
+1e8]` for `commitment_kind='activation_count'` and raises, before any training starts. Unlike
+`four_method_sweep`'s `gaba_T=1` epsilon (which is a plain counter threshold with no such guard),
+NGA's `c0` has its own scale-validation check. Fix: use a c0 floor inside NGA's validated range
+(e.g. 100) instead of 1 for ρ=0, or pass `--nga_allow_scale_mismatch`; then re-run those 3
+configs' ordinal + 4 splits (15 runs).
+
+### Results
+
+6/9 configs finished (4 splits each; ordinal not run yet — queued separately, see
+`scripts/stageC_launch_ordinal.sh scripts/nga4c_k_rho_queue.txt`). 3/9 (all ρ=0) failed at
+startup per the bug above. Mean ± sd over 4 splits, from `analysis/nga4c_k_rho_results.py` →
+`analysis/nga4c_k_rho_results.md`:
+
+| k | ρ | A | F | BWT | plasticity | dead_ever | gini |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | failed† | n/a | n/a | n/a | n/a | n/a |
+| 1 | 0.01 | 0.652 ± 0.019 | 0.327 ± 0.033 | -0.327 ± 0.033 | 0.913 ± 0.009 | 3.000 ± 1.414 | 0.796 ± 0.002 |
+| 1 | 0.2 | 0.455 ± 0.042 | 0.564 ± 0.068 | -0.564 ± 0.068 | 0.906 ± 0.014 | 46.250 ± 2.217 | 0.948 ± 0.001 |
+| 10 | 0 | failed† | n/a | n/a | n/a | n/a | n/a |
+| 10 | 0.01 | 0.512 ± 0.035 | 0.562 ± 0.057 | -0.562 ± 0.057 | 0.962 ± 0.011 | 0.000 ± 0.000 | 0.283 ± 0.013 |
+| 10 | 0.2 | 0.500 ± 0.037 | 0.587 ± 0.058 | -0.587 ± 0.058 | 0.970 ± 0.010 | 0.000 ± 0.000 | 0.719 ± 0.004 |
+| 25 | 0 | failed† | n/a | n/a | n/a | n/a | n/a |
+| 25 | 0.01 | 0.234 ± 0.029 | 0.924 ± 0.045 | -0.922 ± 0.048 | 0.972 ± 0.010 | 0.000 ± 0.000 | 0.291 ± 0.044 |
+| 25 | 0.2 | 0.489 ± 0.022 | 0.608 ± 0.038 | -0.608 ± 0.038 | 0.975 ± 0.009 | 0.000 ± 0.000 | 0.297 ± 0.014 |
+
+†failed at startup — `NGA/config.py`'s `validate()` rejects `commitment_c0=1` as out of its
+plausible range `[100, 1e8]` for `commitment_kind='activation_count'`; see the bug note above.
+
+At k=1, ρ=0.01 (0.652) beats ρ=0.2 (0.455) — same valley direction as `four_method_sweep` — but
+is below both switch-loss (0.698) and neurogenesis (0.828) at the same (k=1, ρ=0.01) cell, on
+this partial (4-split, no ordinal) slice. At k=10/25 the ρ=0.01 vs. ρ=0.2 gap mostly closes
+(10: 0.512 vs. 0.500; 25: 0.234 vs. 0.489 — 25 actually reverses), unlike `four_method_sweep`
+where ρ=0.01 beats ρ=0.2 at every k. Preliminary only: 3/9 cells missing and no ordinal ordering
+yet in any cell.
+
 ## Earlier experiments
 
 ### E1b. Plasticity analysis of the E1 runs ("step 2")
@@ -596,6 +904,7 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | `scripts/golden_check.py`, `scripts/golden_reference.json` | E7: four short jobs (SDMLP, switch loss, neurogenesis, maturation) compared tensor by tensor with the reference machine: PASS (exact) / PASS (close) / FAIL |
 | `analysis/e7_results.py`, `analysis/e7_scorers/` | E7 scorer: the pre-registered metrics for every `e7_*` run; re-scores each final checkpoint and refuses runs whose re-scored accuracy differs from the logged one; per-method inference plugins in `analysis/e7_scorers/<method>.py` |
 | `e7/` (`README.md`, `GUIDE.md`, `AGENT_PROMPT.md`) | E7 handoff: rules and checks for the second machine and for a new method; the verification prompt for its coding agent |
+| `NGA/`, `run_nga.py`, `sdm_logging/nga_callback.py`, `NGA_DESCRIPTION.md` | NGA (Novelty-Gated Assemblies, Thilina): the module, its tests (`NGA/tests/run_all.py`), runner and logger subclass. The shared logger's `_assert_switched_le_k` (default on) lets NGA's adaptive breadth switch off the ≤ k switched check |
 | `scripts/e3_launch.sh` | Driver for No-pretrain 1k k=10 (E3c), the s=5M runs (E3a/b) and the iid controls |
 | `scripts/e3de_launch.sh` | Driver for Pretrain 1k k=1 (E3d) and No-pretrain 1k k=1 (E3e); waits for the E3 batch to finish |
 | `run_variant.py`, `scripts/e4_queue.sh`, `scripts/e4_queue.txt` | E4 method variants (maturation, homeostatic, flyout, neurogenesis) and their queue |
@@ -610,6 +919,14 @@ All are PyTorch Lightning checkpoints holding `sdm_module.fc1.weight` (1000×256
 | `analysis/` | E1b outputs (`summary.json`, `readout.json`, `fig1-5`), plotting scripts in `analysis/plots/`, and the results page in `analysis/page/` |
 | `pretrained/SDM_1K_k10_ImageNet32_s0.ckpt`, `pretrained/*.log` | E1 pre-trained checkpoint (Lightning format, includes GABA counters) and pre-training logs |
 | `pretrained/SDM_1K_k10_ImageNet32_s0_ep50{,_noveh,_randctrl}.ckpt` | E2a/b/c 50-epoch checkpoints |
+| `NGA/config.py`, `NGA/state.py` | NGA config dataclass + presets (`PRESETS`), and persistent commitment/novelty-calibration state not covered by the reused `neuron_activation_counters` buffer |
+| `NGA/novelty.py`, `commitment.py`, `recruitment.py`, `breadth.py`, `gates.py`, `plasticity.py` | NGA's independently-selectable modules (similarity→novelty, commitment+normalizers, recruitment, breadth, adaptive-top-k/sparsemax/entmax gates, selective plasticity) |
+| `NGA/layer.py` | Installs NGA by monkeypatching `Top_K.forward`, `SDMBase.__init__`, `BaseModel.training_step`/`on_save_checkpoint`/`reload_neuron_activation_counters`, and `sdm_logging.callback.readonly_forward` — upstream files are not edited on disk |
+| `NGA/calibrate.py` | Read-only bisection to match average active-neuron count to a sparsity budget using validation data only |
+| `NGA/tests/`, `NGA/tests/run_all.py` | Pre-launch correctness tests (see NGA section) |
+| `run_nga.py` | CLI/runner for NGA, mirrors `run_variant.py`'s pattern |
+| `sdm_logging/nga_callback.py` | `NGAPlasticityLogger(SDMPlasticityLogger)`: NGA-specific metrics and the breadth_max ceiling assertion, additive to the parent logger |
+| `scripts/e5_queue.sh`, `scripts/e5_queue.txt` | NGA experiment queue, same structure as `scripts/e4_queue.sh` (not yet launched) |
 
 Not committed (large or regenerable): `data/` (see upstream README for CIFAR-10 setup and the
 ImageNet32 embeddings download), `runs/` (≈200 MB of metrics per run), `.venv/`.
@@ -625,6 +942,14 @@ accuracy for every seen task (`val/accuracy_split_{i}`), which the per-task plot
 
 ### Environment
 
-CPU only (Apple Silicon, no CUDA/MPS). Python 3.9.6 with torch 1.9.0, torchvision 0.10.0,
-pytorch-lightning 1.5.1, torchmetrics 0.6.2, numpy 1.23.5, scipy 1.13.1, matplotlib 3.9.4,
-wandb 0.12.6 (unused; logging is local). Created with `uv venv -p 3.9 .venv`.
+All results above: CPU only (Apple Silicon, no CUDA/MPS). Python 3.9.6 with torch 1.9.0,
+torchvision 0.10.0, pytorch-lightning 1.5.1, torchmetrics 0.6.2, numpy 1.23.5, scipy 1.13.1,
+matplotlib 3.9.4, wandb 0.12.6 (unused; logging is local). Created with `uv venv -p 3.9 .venv`.
+
+**2026-12-07: GPU support added** for running the NGA queue on a NERSC A100 node. `run_logged.py`,
+`pretrain.py`, `run_iid.py` now pass `gpus=[0] if torch.cuda.is_available() else None` to their
+`pl.Trainer`s instead of a hardcoded `gpus=None` (matching the convention `test_runner.py` already
+used). `py_scripts/combine_params.py` already auto-selects `params.device = cuda if available`, so
+no other change was needed. This only changes where computation runs, not the model, data,
+hyperparameters, or schedule — see the chat log for the full environment setup used on NERSC if it
+differs from the Mac venv above.

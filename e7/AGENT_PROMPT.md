@@ -42,7 +42,7 @@ check usually points at something we'd want to know about.
 Paste outputs into the report.
 
 1. `.venv/bin/python --version` (3.9.x) and `.venv/bin/python scripts/env_lock.py`; expect
-   `env lock OK, lock sha256 403521dd23f91720`. Include any WARN lines.
+   `env lock OK, lock sha256 e21d643a57b54560`. Include any WARN lines.
 2. `.venv/bin/python scripts/golden_check.py`; expect `PASS (exact)`. Include the per-job lines. On
    `PASS (close)` or `FAIL`, stop and report the numbers.
 3. Data present: `data/splits/ConvMixerEmbeddings/` has `CIFAR10`, `CIFAR10_RandSeed_{3,15,27,97}`,
@@ -116,7 +116,7 @@ Use run ids starting with `check_`, and move them to `runs/_check/` afterwards.
 - `caffeinate -i scripts/queue.sh <P> scripts/ks_jobs_B.txt > runs/queue_B.out 2>&1 &`, then file C as the
   user decides.
 - After ~15 minutes: the counter check from Part 3.2 on one run per method and ρ, `"type": "eval"` records
-  present, `runs/<id>.envcheck` shows lock sha `403521dd23f91720`, no Traceback, no `ENVLOCK-FAIL`.
+  present, `runs/<id>.envcheck` shows lock sha `e21d643a57b54560`, no Traceback, no `ENVLOCK-FAIL`.
 - Periodically: finished runs `grep -l '^WALL' runs/e7_*.log | wc -l`; crashes `grep -l Traceback
   runs/e7_*.log` (report the traceback; rerun only with the same flags).
 - At the end, `rsync` the `runs/e7_*` directories with `.log` and `.envcheck`, the queue outputs and the

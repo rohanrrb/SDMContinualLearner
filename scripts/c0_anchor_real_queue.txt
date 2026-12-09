@@ -1,0 +1,12 @@
+# Real-schedule commitment_c0 robustness check (ordinal split only, isolated GPUs). Reuses
+# SDMLP's own documented rho anchor points, mapped through the REAL schedule's own denominator
+# (epochs_per_task=2000 x images_per_task=10000 = 20,000,000 -- confirmed from the actual split
+# file, NOT the tune proxy's 9000). rho=0.025 -> c0=500000 is already known good for s; rho=0.25
+# -> c0=5,000,000 is the documented s dense-phase catastrophic failure (0.294 acc). This asks
+# whether NGA's continuous saturating commitment collapses at the same raw thresholds SDMLP's
+# hard switch does, or is actually more robust -- the real test of the motivating claim.
+c0anchor_rho0p025 run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 500000 --seed 0 --k 10 --gaba_T 500000
+c0anchor_rho0p075 run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 1500000 --seed 0 --k 10 --gaba_T 500000
+c0anchor_rho0p250 run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 5000000 --seed 0 --k 10 --gaba_T 500000
+c0anchor_rho0p500 run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 10000000 --seed 0 --k 10 --gaba_T 500000
+c0anchor_rho0p600 run_nga.py --preset NGA-4-no_breadth --nga_commitment_c0 12000000 --seed 0 --k 10 --gaba_T 500000

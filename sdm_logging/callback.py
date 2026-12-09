@@ -250,6 +250,7 @@ class SDMPlasticityLogger(pl.Callback):
 
     WRITE_STEPS = True
     EVAL_EVERY = 0  # >0: read-only accuracy on every seen task every EVAL_EVERY epochs (record type 'eval')
+    _assert_switched_le_k = True  # NGA (adaptive breadth) turns the <=k switched check off
     STEP_FIELDS = ["train_loss", "n_grad_neurons", "max_sim_mean", "topk_gap_mean", "n_active_mean",
                    "batch_unique_winners", "_bad_grad_mass", "_max_switched_active", "_max_active", "_correct", "_n"]
 
@@ -293,8 +294,10 @@ class SDMPlasticityLogger(pl.Callback):
             # Sanity 1 (all phases): only neurons active for some input in the batch get gradient.
             bad_steps = int((S[:, 6] > 0).sum())
             assert bad_steps == 0, f"{bad_steps} steps in epoch {ep} gave gradient to non-winning neurons"
-            # Sanity 1 (top-k phase): per input, at most k fully-switched neurons are active.
-            assert float(S[:, 7].max()) <= self.k, \
+            # Sanity 1 (top-k phase): per input, at most k fully-switched neurons are active. Only meaningful
+            # for a fixed-width assembly; a subclass with adaptive breadth (NGA) may switch it off.
+            if self._assert_switched_le_k:
+              assert float(S[:, 7].max()) <= self.k, \
                 f"epoch {ep}: an input had {float(S[:, 7].max())} > k={self.k} active fully-switched neurons"
             for row in (S.tolist() if self.WRITE_STEPS else []):
                 r = dict(type="step", step=self.global_step, epoch=ep, task=t, k_current=self.k)

@@ -1,0 +1,9 @@
+# Stage C: full confirmation run (real schedule: 5 splits via --split_seed, 2000 epochs/task,
+# real test set -- no proxy flags) for the two Stage B1 winners, each with its paired
+# novelty-necessity control (real max_sim novelty vs. shuffled). One line = one GPU = one config;
+# each GPU runs its own config's 5 splits in parallel (shared on that one GPU), via
+# scripts/stageC_mpi_worker.sh under scripts/stageC_launch.sh.
+stageC_A_best run_nga.py --preset NGA-4-no_breadth --nga_commitment_kind ema_activity --nga_commitment_c0 1.55948 --nga_commitment_ema_rate 0.0336759 --nga_novelty_ema_rate 0.00273803 --nga_recruitment_lambda 4.26095 --nga_plasticity_p_min 0.0321476 --seed 0 --k 10 --gaba_T 500000
+stageC_A_best_shufnov run_nga.py --preset NGA-4-no_breadth --nga_commitment_kind ema_activity --nga_commitment_c0 1.55948 --nga_commitment_ema_rate 0.0336759 --nga_novelty_ema_rate 0.00273803 --nga_recruitment_lambda 4.26095 --nga_plasticity_p_min 0.0321476 --nga_novelty_kind shuffled --seed 0 --k 10 --gaba_T 500000
+stageC_D_best run_nga.py --preset NGA-4-no_breadth --nga_recruitment_mode multiplicative --nga_commitment_kind ema_activity --nga_commitment_c0 0.101057 --nga_commitment_ema_rate 0.0092077 --nga_recruitment_lambda 1.81336 --nga_plasticity_p_min 0.307572 --seed 0 --k 10 --gaba_T 500000
+stageC_D_best_shufnov run_nga.py --preset NGA-4-no_breadth --nga_recruitment_mode multiplicative --nga_commitment_kind ema_activity --nga_commitment_c0 0.101057 --nga_commitment_ema_rate 0.0092077 --nga_recruitment_lambda 1.81336 --nga_plasticity_p_min 0.307572 --nga_novelty_kind shuffled --seed 0 --k 10 --gaba_T 500000

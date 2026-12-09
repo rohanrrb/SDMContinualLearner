@@ -1,0 +1,17 @@
+# Schedule-length robustness check: does a single fixed hyperparameter (SDMLP's GABA s, NGA's
+# commitment_c0, both at their shared value 500,000) stay calibrated as the number of tasks grows
+# from 5 to 20, holding per-task length fixed (1000 epochs/task)? All 4 n_tasks configs are
+# prefixes of the same 20-slot, 2-classes-per-task split (scripts/make_schedulelen_splits.py);
+# slots 0-4 are the exact standard 5-task split, slots 5-19 are 15 further never-repeated class
+# pairs -- individual classes necessarily recur (only 10 classes, 20 slots) but every task is a
+# genuine, distinct 2-class discrimination problem. SDMLP runs go through run_logged.py directly
+# (pure upstream GABA switch, no NGA); NGA runs use NGA-4-no_breadth (activation_count, c0=500000,
+# matches nga4c_nobreadth_k10's own default).
+schedlen_sdmlp_n5  run_logged.py --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 5 --epochs_per_task 1000 --gaba_T 500000 --seed 0 --k 10
+schedlen_sdmlp_n10 run_logged.py --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 10 --epochs_per_task 1000 --gaba_T 500000 --seed 0 --k 10
+schedlen_sdmlp_n15 run_logged.py --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 15 --epochs_per_task 1000 --gaba_T 500000 --seed 0 --k 10
+schedlen_sdmlp_n20 run_logged.py --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 20 --epochs_per_task 1000 --gaba_T 500000 --seed 0 --k 10
+schedlen_nga_n5  run_nga.py --preset NGA-4-no_breadth --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 5 --epochs_per_task 1000 --seed 0 --k 10 --gaba_T 500000
+schedlen_nga_n10 run_nga.py --preset NGA-4-no_breadth --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 10 --epochs_per_task 1000 --seed 0 --k 10 --gaba_T 500000
+schedlen_nga_n15 run_nga.py --preset NGA-4-no_breadth --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 15 --epochs_per_task 1000 --seed 0 --k 10 --gaba_T 500000
+schedlen_nga_n20 run_nga.py --preset NGA-4-no_breadth --split_subdir CIFAR10_schedulelen_cycle --n_data_splits 20 --n_tasks 20 --epochs_per_task 1000 --seed 0 --k 10 --gaba_T 500000
